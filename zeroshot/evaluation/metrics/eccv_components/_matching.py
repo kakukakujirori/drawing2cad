@@ -1,10 +1,11 @@
 """Entity assignment and incidence F1 for the ECCV 2026 CAD Challenge.
 
-Forked verbatim from the challenge's own evaluator at
-``data/eccv2026-cad-challenge-data/examples/min_eval/eval.py`` (terms in
-``data/eccv2026-cad-challenge-data/ACKNOWLEDGEMENTS_AND_LICENSES.md``). The
-matching rule and the distance threshold are the leaderboard's, so they are
-reproduced rather than reinterpreted:
+Forked verbatim from the challenge's own evaluator,
+``examples/min_eval/eval.py`` in
+https://huggingface.co/datasets/jingwei-xu-00/eccv2026-cad-challenge-data (terms
+in its ``ACKNOWLEDGEMENTS_AND_LICENSES.md``). The matching rule and the distance
+threshold are the leaderboard's, so they are reproduced rather than
+reinterpreted:
 
 - Each predicted entity is matched to at most one ground-truth entity of the
   same kind by a minimum-cost assignment over their symmetric mean

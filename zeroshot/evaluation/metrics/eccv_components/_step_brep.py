@@ -1,12 +1,12 @@
 """Labeled B-Rep point clouds and incidence matrices sampled from a STEP file.
 
-Ported from the ECCV 2026 CAD Challenge's own evaluator, bundled with the
-challenge data at ``data/eccv2026-cad-challenge-data/examples/min_eval/eval.py``
-(see ``data/eccv2026-cad-challenge-data/ACKNOWLEDGEMENTS_AND_LICENSES.md`` for
-its terms). The sampling densities, meshing deflections and entity caps are the
-official values and must not be tuned: they define the metric, because the
-leaderboard's F1 threshold is an absolute distance against clouds sampled this
-way.
+Ported from the ECCV 2026 CAD Challenge's own evaluator,
+``examples/min_eval/eval.py`` in
+https://huggingface.co/datasets/jingwei-xu-00/eccv2026-cad-challenge-data (see
+its ``ACKNOWLEDGEMENTS_AND_LICENSES.md`` for the terms). The sampling densities,
+meshing deflections and entity caps are the official values and must not be
+tuned: they define the metric, because the leaderboard's F1 threshold is an
+absolute distance against clouds sampled this way.
 
 The one deliberate deviation is that surface sampling is seeded. The official
 script leaves it to the global random state, which makes its own smoke test

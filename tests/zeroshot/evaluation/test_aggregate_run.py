@@ -112,7 +112,7 @@ def test_a_compaction_is_a_model_call_with_tokens_but_no_agent_turn(
 def test_a_backend_that_reports_no_usage_is_not_recorded_as_free(
     tmp_path: Path,
 ) -> None:
-    """Ollama returns none at all; a zero would read as a free run."""
+    """Some backends return no usage at all; a zero would read as a free run."""
     path = tmp_path / "events.jsonl"
     path.write_text(
         "".join(json.dumps(e) + "\n" for e in _completed_events(None)),
@@ -298,7 +298,7 @@ def test_the_report_shows_the_f1_breakdown_and_distances_to_six_places(
         "eccv_mean_f1": 0.5,
         "hausdorff": 0.0123456789,
         "chamfer": 0.0011252817,
-        "ortho2cad_iou": 0.7,
+        "unlisted_metric": 0.7,
     }
     _write_sample(
         tmp_path,
@@ -331,7 +331,7 @@ def test_the_report_shows_the_f1_breakdown_and_distances_to_six_places(
     ]
     median = next(line for line in report.splitlines() if line.split()[0] == "median")
     assert median.split()[1:4] == ["0.001125", "0.012346", "0.500"]
-    assert "ortho2cad" not in report
+    assert "unlisted_metric" not in report
 
 
 def test_columns_follow_the_scorer_not_the_score() -> None:

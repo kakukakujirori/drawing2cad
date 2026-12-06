@@ -16,7 +16,7 @@ Extensive evaluations across three benchmarks show that our training-free harnes
 | --- | --- |
 | [`zeroshot/`](zeroshot/README.md) | The coder-auditor harness, the Native baselines, and scoring |
 | [`dim_drawer/`](dim_drawer/README.md) | Adds dimensions to the ECCV drawings and scales their STEP files to match |
-| [`analysis/`](analysis/) | Section 3 trace annotations, their codebook and extraction protocol; `python analysis/plot_review2.py` draws the observation figures into `analysis/figures/` |
+| [`analysis/`](#trace-analysis) | The Section 3 trace annotations and the script that plots them |
 | [`data/`](#data) | Sample IDs of the benchmarks and the script that builds them |
 | `tests/` | Unit and integration tests (`python -m pytest tests`) |
 
@@ -62,6 +62,18 @@ Each dataset keeps its own license: the ECCV data carries per-model Thingiverse
 Creative Commons licenses, IterCAD is Apache-2.0, and Ortho2CAD derives from the
 [Fusion 360 Gallery](https://github.com/AutodeskAILab/Fusion360GalleryDataset),
 which is limited to non-commercial research.
+
+## Trace analysis
+
+`analysis/` contains the Section 3 Episode and Move annotations, the codebook,
+the Stage A extraction protocol, and the plotting script. Run
+
+```bash
+python analysis/plot_review2.py
+```
+
+to draw the Section 3 figure and the Appendix A figures into `analysis/figures/`;
+`--only appendix` draws the Appendix A figures alone.
 
 ## License
 

@@ -5,9 +5,9 @@ Public entry point::
     generate_render3d(step_path, paths, cfg=None) -> dict
 
 Pure and synchronous: no multiprocessing, no timeouts, no import-time work.
-Batch isolation / timeouts are handled by render_dataset.py.
+Process isolation and timeouts are handled by run_render.py.
 
-Styles (data/eccv2026-cad-challenge-data/train/render_3d/<style>/NNNNNN.png):
+Styles (as in train/render_3d/<style>/ of the ECCV 2026 CAD Challenge data):
   - hlg_perspective: pure line-art hidden-line-grayed drawing (visible edges
     thin solid black, hidden edges faint gray dashed), perspective camera.
   - transparent_shaded_edges_perspective: translucent gray-shaded solid with
@@ -15,12 +15,11 @@ Styles (data/eccv2026-cad-challenge-data/train/render_3d/<style>/NNNNNN.png):
   - hlg_translucent_faces_perspective: the hlg line art composited over a
     very faint translucent face fill (same camera, pixel-aligned).
 
-Camera (calibrated on data/eccv2026-cad-challenge-data/train, see
-calibrate_render3d.py): model XY is horizontal and world up is +Z (matching
-the reconstruction contract: TOP is X/Y and FRONT is X/Z). The 3D renders use
-a single fixed SolidWorks-style trimetric/isometric direction
-(same relative camera for every part, auto-framed to each part's bounding
-box) with a mild perspective (see Render3dConfig defaults below).
+Camera (calibrated on the ECCV challenge's train split): model XY is horizontal
+and world up is +Z (matching the reconstruction contract: TOP is X/Y and FRONT
+is X/Z). The 3D renders use a single fixed SolidWorks-style trimetric/isometric
+direction (same relative camera for every part, auto-framed to each part's
+bounding box) with a mild perspective (see Render3dConfig defaults below).
 
 Pipeline:
   1. OCC HLR (perspective projector) -> visible / hidden 2D polylines ->
