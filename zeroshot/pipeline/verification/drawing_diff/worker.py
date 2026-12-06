@@ -45,14 +45,8 @@ def run_worker(
     drawing_scales: Sequence[float | None] | None = None,
     auto_hide_tangents: bool = False,
 ) -> None:
-    """Initialize a runtime once and process the supplied image pairs in order."""
+    """Process the supplied image pairs in order."""
     try:
-        runtime = None
-        if backend == "match_anything":
-            from .match_anything import load_runtime
-
-            runtime = load_runtime()
-
         scales = drawing_scales if drawing_scales is not None else [None] * len(pairs)
         # Lazy, so each pair is finished and sent before the next one starts.
         views = (
@@ -62,7 +56,6 @@ def run_worker(
                 model=model,
                 alignment_options=alignment_options,
                 drawing_mm_per_pixel=scale,
-                runtime=runtime,
             )
             for pair, scale in zip(pairs, scales, strict=True)
         )
@@ -103,7 +96,6 @@ def _align_pair(
     model: Model,
     alignment_options: Mapping[str, Any] | None,
     drawing_mm_per_pixel: float | None,
-    runtime: Any,
 ) -> AlignedView | DrawingDiffReport:
     """Register one pair, or report why it could not be."""
     try:
@@ -115,7 +107,6 @@ def _align_pair(
             model=model,
             alignment_options=alignment_options,
             drawing_mm_per_pixel=drawing_mm_per_pixel,
-            runtime=runtime,
         )
     except Exception as error:  # noqa: BLE001
         return _failed(pair, error)
@@ -178,7 +169,6 @@ def _align_view(
     model: Model,
     alignment_options: Mapping[str, Any] | None,
     drawing_mm_per_pixel: float | None,
-    runtime: Any,
 ) -> AlignedView:
     """Read the projection's DXF and register the drawing to its required lines."""
 
@@ -276,7 +266,6 @@ def _align_view(
         backend=backend,
         model=model,
         options=options,
-        runtime=runtime,
     )
     alignment.diagnostics["scale_calibration"] = calibration
     return AlignedView(

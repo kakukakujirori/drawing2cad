@@ -1,7 +1,7 @@
 # @package _global_
 
 defaults:
-  - /model: gemma4_ollama
+  - /model: null
   - _self_
 
 # Images per request, input drawings included, for the model configs that defer

@@ -132,7 +132,7 @@ def test_native_builds_curves_as_the_staged_coder_is_told(tmp_path):
 @pytest.mark.parametrize(
     ("input_config", "method"),
     [
-        ("png_dimensioned", ProjectionMethod.THIRD_ANGLE),
+        ("test_eccv", ProjectionMethod.THIRD_ANGLE),
         ("test_ortho2cad_f360_mdim", ProjectionMethod.FIRST_ANGLE),
     ],
 )

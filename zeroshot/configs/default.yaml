@@ -2,7 +2,7 @@
 
 defaults:
   - _self_
-  - input: test_eccv  # png_dimensioned, dxf, ...
+  - input: test_eccv  # test_itercad, test_ortho2cad_f360_mdim
   - workflow: coder_auditor
   - evaluation: default
 

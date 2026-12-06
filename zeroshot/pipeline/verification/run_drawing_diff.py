@@ -49,7 +49,7 @@ class DrawingDiffExecutor:
         timeout_seconds: float = 90.0,
         auto_hide_tangents: bool = False,
     ) -> None:
-        if backend not in ("directional_chamfer", "match_anything"):
+        if backend != "directional_chamfer":
             raise ValueError(f"invalid backend: {backend}")
         if model not in ("similarity", "affine", "homography"):
             raise ValueError(f"invalid model: {model}")
@@ -61,10 +61,8 @@ class DrawingDiffExecutor:
         if not 0 < options.pop("scale_tolerance", 0.01) < 1:
             raise ValueError("scale_tolerance must be in (0, 1)")
 
-        if backend == "directional_chamfer":
-            from .drawing_diff.directional_chamfer import validate_options
-        else:
-            from .drawing_diff.match_anything import validate_options
+        from .drawing_diff.directional_chamfer import validate_options
+
         validate_options(model, options)
 
         self.backend = backend

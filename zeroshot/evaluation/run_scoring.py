@@ -8,7 +8,7 @@ wall-clock timeout, and a result delivered over a pipe.
 Rescore finished samples with::
 
     python -m zeroshot.evaluation.run_scoring \\
-        --run-dir outputs/<run>/*/ --target-dir data/test_vlm/target_step_ori
+        --run-dir outputs/<run>/*/ --target-dir data/test_eccv/target_step
 
 A staged run is scored by its selected candidate, or newest verified attempt
 when no candidate was selected. A native run

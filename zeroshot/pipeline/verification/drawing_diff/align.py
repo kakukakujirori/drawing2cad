@@ -8,8 +8,8 @@ to projection in pixel-boundary coordinates: pixel (x, y) has its centre at
 Backend diagnostics retain their explicitly named units; they are not the
 full-image residuals that a later comparison/visualisation computes.
 
-Each backend provides validate_options(model, options) and
-estimate_transform(..., model, options, runtime, diagnostics). The latter returns
+The backend provides validate_options(model, options) and
+estimate_transform(..., model, options, diagnostics). The latter returns
 (integer-centre drawing→projection matrix, status, warnings), updating diagnostics
 in place so a failure can retain the evidence collected before it.
 """
@@ -26,7 +26,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-type Backend = Literal["directional_chamfer", "match_anything"]
+type Backend = Literal["directional_chamfer"]
 type Model = Literal["similarity", "affine", "homography"]
 
 _MODELS = ("similarity", "affine", "homography")
@@ -104,32 +104,22 @@ def align(
     backend: Backend = "directional_chamfer",
     model: Model = "similarity",
     options: Mapping[str, Any] | None = None,
-    runtime: Any = None,
 ) -> AlignmentResult:
     """Estimate an input-drawing → output-projection transform.
 
-    ``options`` overrides the selected backend's settings: Chamfer Config fields
-    (except model), or ransac_reproj_threshold/ransac_confidence/ransac_max_iter.
-    MatchAnything requires an explicitly prepared ``load_runtime(...)`` result;
-    this function never downloads resources or constructs a learned model.
+    ``options`` overrides the Chamfer Config fields (except model).
 
-    Bad arguments raise ValueError/TypeError. Blank images, insufficient matches,
-    runtime/inference and numerical failures return status=failed. Both backends
-    require the image/scientific dependencies installed by this project.
+    Bad arguments raise ValueError/TypeError. Blank images and numerical
+    failures return status=failed.
     """
-    if backend not in ("directional_chamfer", "match_anything"):
+    if backend != "directional_chamfer":
         raise ValueError(f"unknown alignment backend: {backend}")
     if model not in _MODELS:
         raise ValueError(f"unknown alignment model: {model}")
     _validate_rgb(drawing_rgb, "drawing_rgb")
     _validate_rgb(projection_rgb, "projection_rgb")
-    # Select once; each backend owns option validation and transform estimation.
-    if backend == "directional_chamfer":
-        from . import directional_chamfer as implementation
-    elif backend == "match_anything":
-        from . import match_anything as implementation
-    else:
-        raise NotImplementedError(f"Unknown alignment backend: {backend}")
+    from . import directional_chamfer as implementation
+
     settings = implementation.validate_options(model, dict(options or {}))
 
     # Keep backend diagnostics, including partial progress when estimation fails.
@@ -138,18 +128,17 @@ def align(
     warnings: list[str] = []
     status: Literal["ok", "uncertain", "failed"] = "ok"
     try:
-        # Reject blank images before running optimization or learned inference.
+        # Reject blank images before running optimization.
         drawing_gray = cv2.cvtColor(drawing_rgb, cv2.COLOR_RGB2GRAY)
         projection_gray = cv2.cvtColor(projection_rgb, cv2.COLOR_RGB2GRAY)
         if np.ptp(drawing_gray) == 0 or np.ptp(projection_gray) == 0:
             raise ValueError("uniform/blank image has no usable lines")
-        # Both backends return drawing→projection in OpenCV integer-centre coordinates.
+        # The backend returns drawing→projection in OpenCV integer-centre coordinates.
         matrix, status, warnings = implementation.estimate_transform(
             drawing_rgb,
             projection_rgb,
             model=model,
             options=settings,
-            runtime=runtime,
             diagnostics=diagnostics,
         )
         # Publish the Region coordinate frame and reject poles/singular transforms.
@@ -167,7 +156,7 @@ def align(
         np.linalg.LinAlgError,
         cv2.error,
     ) as error:
-        # Numerical/inference failures remain reportable and never carry a false matrix.
+        # Numerical failures remain reportable and never carry a false matrix.
         matrix = None
         status = "failed"
         diagnostics["error"] = f"{type(error).__name__}: {error}"

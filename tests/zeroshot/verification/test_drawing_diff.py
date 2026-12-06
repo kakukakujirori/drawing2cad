@@ -10,9 +10,6 @@ alignment = import_module("zeroshot.pipeline.verification.drawing_diff.align")
 chamfer = import_module(
     "zeroshot.pipeline.verification.drawing_diff.directional_chamfer"
 )
-matchanything = import_module(
-    "zeroshot.pipeline.verification.drawing_diff.match_anything"
-)
 
 
 def _drawing():
@@ -27,79 +24,6 @@ def _drawing():
 def _transform(matrix, points):
     homogeneous = np.column_stack((points, np.ones(len(points)))) @ np.asarray(matrix).T
     return homogeneous[:, :2] / homogeneous[:, 2:]
-
-
-def _stub_pairs(monkeypatch, points0, points1):
-    pairs = SimpleNamespace(
-        points0=points0,
-        points1=points1,
-        confidence=np.ones(len(points0)),
-        in_bounds=np.ones(len(points0), dtype=bool),
-        diagnostics={},
-        debug={},
-    )
-    seen = []
-
-    def infer_pairs(runtime, rgb0, rgb1):
-        seen.append((runtime, rgb0, rgb1))
-        return pairs
-
-    monkeypatch.setattr(matchanything, "infer_pairs", infer_pairs)
-    return seen
-
-
-@pytest.mark.parametrize(
-    ("model", "matrix"),
-    [
-        ("similarity", [[1.12, -0.18, 24], [0.18, 1.12, 8], [0, 0, 1]]),
-        ("affine", [[1.05, 0.22, 18], [-0.06, 0.87, 18], [0, 0, 1]]),
-        ("homography", [[1.05, 0.17, 18], [-0.04, 0.94, 14], [0.0012, -0.0007, 1]]),
-    ],
-)
-def test_matchanything_fits_each_model_with_outliers(monkeypatch, model, matrix):
-    rng = np.random.default_rng(17)
-    points = rng.uniform((12, 12), (110, 120), (40, 2))
-    targets = _transform(np.asarray(matrix), points)
-    targets[-8:] = rng.uniform((150, 20), (220, 160), (8, 2))
-    points = np.vstack((points, [[np.nan, 20], [240, 40]]))
-    targets = np.vstack((targets, [[30, 30], [40, 40]]))
-    seen = _stub_pairs(monkeypatch, points, targets)
-    drawing, projection = _drawing(), _drawing()
-    projection[0, 0] = (0, 0, 255)
-    runtime = SimpleNamespace(provenance={})
-    result = alignment.align(
-        drawing, projection, backend="match_anything", model=model, runtime=runtime
-    )
-
-    assert seen[0][0] is runtime
-    np.testing.assert_array_equal(seen[0][1], drawing)
-    np.testing.assert_array_equal(seen[0][2], projection)
-    assert (result.backend, result.model) == ("match_anything", model)
-    assert result.status != "failed"
-    assert result.diagnostics["valid_match_count"] == 40
-    assert result.diagnostics["inlier_count"] == 32
-    # Landmarks are pixel centers in the public boundary coordinate system.
-    mapped = _transform(result.H_drawing_to_projection, points[:32] + 0.5)
-    np.testing.assert_allclose(mapped, targets[:32] + 0.5, atol=1e-3)
-    mapped_cv = _transform(
-        alignment.opencv_transform(result.H_drawing_to_projection), points[:32]
-    )
-    np.testing.assert_allclose(mapped_cv, targets[:32], atol=1e-3)
-
-
-def test_similarity_does_not_report_the_affine_prefilter_as_its_inliers(monkeypatch):
-    x, y = np.meshgrid(np.linspace(20, 110, 7), np.linspace(20, 110, 7))
-    points = np.column_stack((x.ravel(), y.ravel()))
-    targets = _transform(np.diag([1.2, 0.8, 1]), points)
-    _stub_pairs(monkeypatch, points, targets)
-    result = alignment.align(
-        _drawing(),
-        _drawing(),
-        backend="match_anything",
-        runtime=SimpleNamespace(provenance={}),
-    )
-    assert result.diagnostics["prefilter_inlier_count"] == len(points)
-    assert result.diagnostics["inlier_count"] < len(points) // 2
 
 
 @pytest.mark.parametrize("model", ["similarity", "affine", "homography"])
@@ -136,20 +60,6 @@ def test_chamfer_keeps_its_objective_direction_and_inverts_the_result(
     np.testing.assert_allclose(actual, projection_points + 0.5, atol=1e-10)
 
 
-@pytest.mark.parametrize("points", [np.empty((0, 2)), np.array([[20, 20]] * 8)])
-def test_missing_or_degenerate_matches_fail_without_a_matrix(monkeypatch, points):
-    _stub_pairs(monkeypatch, points, points.copy())
-    result = alignment.align(
-        _drawing(),
-        _drawing(),
-        backend="match_anything",
-        runtime=SimpleNamespace(provenance={}),
-    )
-    assert result.status == "failed"
-    assert result.H_drawing_to_projection is None
-    assert result.diagnostics["error"]
-
-
 def test_blank_input_and_invalid_api_arguments():
     image = _drawing()
     result = alignment.align(np.full_like(image, 255), image)
@@ -161,11 +71,6 @@ def test_blank_input_and_invalid_api_arguments():
         {"backend": "unknown"},
         {"model": "rigid"},
         {"options": {"unknown": True}},
-        {
-            "backend": "match_anything",
-            "runtime": object(),
-            "options": {"unknown": True},
-        },
     ):
         with pytest.raises(ValueError):
             alignment.align(image, image, **arguments)

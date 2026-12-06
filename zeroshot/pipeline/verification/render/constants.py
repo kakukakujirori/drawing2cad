@@ -2,7 +2,7 @@
 
 These are *measurements* of the drawing domain the renderer reproduces
 (SolidWorks-generated 3-view technical drawings plus three perspective renders
-per part, as in data/test_vlm), not tunable settings -- they are deliberately
+per part, as in the ECCV challenge data), not tunable settings -- they are deliberately
 not exposed as Hydra config.  Runtime knobs such as render timeouts live in
 zeroshot/configs instead.
 

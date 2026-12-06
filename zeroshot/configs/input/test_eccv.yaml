@@ -1,17 +1,10 @@
 # @package _global_
 
-# One dimensioned raster sheet and nothing else. The perspective renders are
-# left out on purpose, so the comparison that means anything is against
-# `input/dxf_no_context.yaml`: against `input/dxf.yaml` the difference would
-# hold the change of drawing format and the loss of the 3D views at once.
-#
-# Every file listed here reaches the sandbox, so the arm is defined by this
-# list alone -- adding the DXF back would let the model read it whatever the
-# presenter shows.
+# One dimensioned raster sheet and nothing else. Every file listed here
+# reaches the sandbox, so adding the DXF would let the model read it.
 sample:
   drawing:
-    # Where the sheets put each view around front: test_eccv extends test_vlm,
-    # whose TechDraw sheets are laid out by src/data/render/techdraw.py.
+    # The ECCV TechDraw sheets put top above front and right to its right.
     projection_method: third_angle
     sheets:
       - name: view_drawing

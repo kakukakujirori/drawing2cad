@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
-from langchain_openai import ChatOpenAI
 from langchain_openai.chat_models.codex import _ChatOpenAICodex
 from langchain_openrouter import ChatOpenRouter
 from omegaconf import OmegaConf
@@ -29,6 +28,13 @@ from zeroshot.pipeline.workflow.middleware import (
 )
 
 CONFIG_DIR = Path(__file__).parents[2] / "zeroshot" / "configs"
+# The staged entry point has no default model; workflow tests name one.
+MODEL = "model=glm5.3_flash_openrouter"
+
+
+@pytest.fixture(autouse=True)
+def _openrouter_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
 
 
 @pytest.mark.parametrize("mode", ["none", "path", "image"])
@@ -63,25 +69,6 @@ def test_default_config_instantiates_artifact_presenter(mode) -> None:
     assert isinstance(console_reporter, ConsoleReporter)
     assert console_reporter._muted_graph_nodes == frozenset()
     assert config.resume_from is None
-
-
-def test_gemma4_ollama_config_instantiates_chat_openai() -> None:
-    with initialize_config_dir(
-        config_dir=str(CONFIG_DIR.resolve()),
-        version_base="1.3",
-    ):
-        config = compose(
-            config_name="default",
-            overrides=["model=gemma4_ollama"],
-        )
-
-    model = instantiate(config.model)
-
-    assert isinstance(model, ChatOpenAI)
-    assert model.model_name == "gemma4:e2b"
-    assert model.openai_api_base == "http://127.0.0.1:11434/v1"
-    assert model.request_timeout == 600.0
-    assert model.max_retries == 0
 
 
 @pytest.mark.parametrize(
@@ -120,7 +107,6 @@ def test_codex_config_instantiates_oauth_model(
 def test_glm5_3_flash_openrouter_config_instantiates_chat_openrouter(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
 
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()),
@@ -150,7 +136,6 @@ def test_glm5_3_flash_openrouter_config_instantiates_chat_openrouter(
 def test_json_object_structured_output_is_enabled_only_for_minimax(
     name, enabled, monkeypatch
 ):
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()), version_base="1.3"
     ):
@@ -174,7 +159,6 @@ def test_json_object_structured_output_is_enabled_only_for_minimax(
 @pytest.mark.parametrize(
     ("model_config", "strategy"),
     [
-        ("gemma4_ollama", "provider"),
         ("glm5.3_flash_openrouter", "tool"),
         ("minimax3.1_flash_openrouter", "provider"),
     ],
@@ -185,7 +169,6 @@ def test_the_backend_chosen_decides_how_every_agent_is_asked_for_structured_outp
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The model group chooses the submission channel for both agents."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
 
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()),
@@ -222,25 +205,6 @@ def test_a_sweep_only_has_to_override_the_sample_id() -> None:
     assert "max_input_image_side" not in config
     assert config.sample.drawing.sheets[0].file.endswith("/000405_dim.png")
     assert config.sample.target_step_path.endswith("/000405.step")
-
-
-@pytest.mark.parametrize("input_config", ["dxf", "dxf_no_context"])
-def test_a_sweep_overriding_sample_id_with_dxf_input(input_config: str) -> None:
-    with initialize_config_dir(
-        config_dir=str(CONFIG_DIR.resolve()),
-        version_base="1.3",
-    ):
-        config = compose(
-            config_name="default",
-            overrides=[f"input={input_config}", "sample.sample_id=000405"],
-        )
-
-    assert config.sample.sample_id == "000405"
-    assert config.sample.drawing.sheets[0].file.endswith("/000405.dxf")
-    assert config.sample.target_step_path.endswith("/000405.step")
-    assert all(
-        sheet.file.endswith("/000405.png") for sheet in config.sample.drawing.sheets[1:]
-    )
 
 
 def test_the_sample_id_keeps_its_leading_zeros() -> None:
@@ -306,6 +270,7 @@ def test_the_workflow_is_a_selectable_group_carrying_its_own_settings() -> None:
         config = compose(
             config_name="default",
             overrides=[
+                MODEL,
                 "workflow=coder_auditor",
                 # Overridden rather than read, so flipping a checked-in default
                 # is an experiment, not a test failure.
@@ -375,8 +340,8 @@ def test_the_workflow_is_a_selectable_group_carrying_its_own_settings() -> None:
     # `model: ${model}` follows the run, so one override still swaps every
     # agent that did not ask for a backend of its own.
     coder_model = coder.keywords["model"]
-    assert isinstance(coder_model, ChatOpenAI)
-    assert coder_model.model_name == "gemma4:e2b"
+    assert isinstance(coder_model, ChatOpenRouter)
+    assert coder_model.model_name == "z-ai/glm-5.3-flash"
     assert "output_schema" not in coder.keywords
 
     auditor = graph_factory.keywords["audit_agent_builder"]
@@ -390,12 +355,13 @@ def test_the_workflow_is_a_selectable_group_carrying_its_own_settings() -> None:
     assert "agent" not in config
 
 
-@pytest.mark.parametrize("model_config", ["gemma4_ollama", "glm5.3_flash_openrouter"])
+@pytest.mark.parametrize(
+    "model_config", ["minimax3.1_flash_openrouter", "glm5.3_flash_openrouter"]
+)
 def test_hydra_builders_preserve_turn_limits_and_share_the_output_limit_budget(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model_config: str
 ) -> None:
     """Construct the stages too: wrapping Hydra builders can hide their keywords."""
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()), version_base="1.3"
     ):
@@ -453,7 +419,6 @@ def test_hydra_builders_preserve_turn_limits_and_share_the_output_limit_budget(
 def test_compaction_follows_the_run_model_under_its_own_cap(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()), version_base="1.3"
     ):
@@ -487,7 +452,7 @@ def test_each_workflow_flag_can_be_selected_in_config(flag, value) -> None:
     ):
         config = compose(
             config_name="default",
-            overrides=[f"workflow.{flag}={str(value).lower()}"],
+            overrides=[MODEL, f"workflow.{flag}={str(value).lower()}"],
         )
     assert instantiate(config.workflow).keywords[flag] is value
 
@@ -499,6 +464,7 @@ def test_each_agent_tool_list_can_be_selected_in_config() -> None:
         config = compose(
             config_name="default",
             overrides=[
+                MODEL,
                 "workflow.coding_tools=[run_shell,fit_edge]",
                 "workflow.audit_tools=[]",
             ],
@@ -553,7 +519,9 @@ def _workflow_keywords(workflow: str) -> dict:
     with initialize_config_dir(
         config_dir=str(CONFIG_DIR.resolve()), version_base="1.3"
     ):
-        config = compose(config_name="default", overrides=[f"workflow={workflow}"])
+        config = compose(
+            config_name="default", overrides=[MODEL, f"workflow={workflow}"]
+        )
     keywords = instantiate(config.workflow).keywords
     return {
         key: list(value) if key.endswith("_tools") else value
@@ -586,7 +554,7 @@ def test_the_draft_check_can_move_or_be_turned_off_in_config(value, expected):
     ):
         config = compose(
             config_name="default",
-            overrides=[f"workflow.coding_draft_check_after_n_turns={value}"],
+            overrides=[MODEL, f"workflow.coding_draft_check_after_n_turns={value}"],
         )
     keywords = instantiate(config.workflow).keywords
     assert keywords["coding_draft_check_after_n_turns"] == expected
@@ -599,7 +567,9 @@ def test_output_limit_cap_belongs_to_the_workflow(cap):
     ):
         config = compose(
             config_name="default",
-            overrides=[f"workflow.max_output_limit_failures={cap}"] if cap != 3 else [],
+            overrides=[MODEL, f"workflow.max_output_limit_failures={cap}"]
+            if cap != 3
+            else [MODEL],
         )
     assert "max_output_limit_failures" not in config
     graph_factory = instantiate(config.workflow)
@@ -613,16 +583,10 @@ def test_drawing_diff_accepts_null_color_scale_without_a_separate_mode():
     ):
         config = compose(
             config_name="default",
-            overrides=[
-                "workflow.diff_drawer_config.backend=match_anything",
-                # Switching backends also replaces backend-specific options.
-                "workflow.diff_drawer_config.alignment_options=null",
-                "workflow.diff_drawer_config.distance_clip_px=null",
-            ],
+            overrides=["workflow.diff_drawer_config.distance_clip_px=null"],
         )
 
     settings = config.workflow.diff_drawer_config
-    assert settings.backend == "match_anything"
     assert settings.distance_clip_px is None
     assert "color_normalization" not in settings
     assert "distance_tolerance_px" not in settings
@@ -638,7 +602,7 @@ def test_drawing_diff_can_be_disabled_with_null_config() -> None:
         version_base="1.3",
     ):
         config = compose(
-            config_name="default", overrides=["workflow.diff_drawer_config=null"]
+            config_name="default", overrides=[MODEL, "workflow.diff_drawer_config=null"]
         )
 
     graph_factory = instantiate(config.workflow)
@@ -653,7 +617,9 @@ def test_every_rerun_policy_the_config_documents_is_accepted() -> None:
             config_dir=str(CONFIG_DIR.resolve()),
             version_base="1.3",
         ):
-            config = compose(config_name="default", overrides=[f"on_existing={policy}"])
+            config = compose(
+                config_name="default", overrides=[MODEL, f"on_existing={policy}"]
+            )
         assert config.on_existing == policy
         PipelineRunner(
             sandbox_runner=SandboxRunner(

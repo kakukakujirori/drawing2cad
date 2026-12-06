@@ -131,12 +131,11 @@ def estimate_transform(
     *,
     model: str,
     options: dict[str, Any],
-    runtime: Any,
     diagnostics: dict[str, Any],
 ) -> tuple[np.ndarray, Literal["ok", "uncertain"], list[str]]:
     """Return (drawing→projection integer-centre H, status, warnings).
 
-    Called by align() with validated options; runtime is unused by this CPU backend.
+    Called by align() with validated options.
     Diagnostics are updated in place so the caller can report numerical failures.
     """
     # Preserve CAD→drawing optimization to avoid fitting annotation lines to CAD.

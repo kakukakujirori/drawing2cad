@@ -374,7 +374,6 @@ def test_alignment_ignores_optional_tangents_but_diff_uses_them(
         model="similarity",
         alignment_options={},
         drawing_mm_per_pixel=None,
-        runtime=None,
     )
     alignment, diff = view.alignment, worker._compare_view(view, distance_clip_px=12)
     assert diff.stats["unmatched"] == []
@@ -398,7 +397,6 @@ def test_alignment_ignores_optional_tangents_but_diff_uses_them(
             model="similarity",
             alignment_options={},
             drawing_mm_per_pixel=None,
-            runtime=None,
         )
 
 
@@ -425,7 +423,6 @@ def test_invalid_executor_settings_fail_at_construction(settings, name):
     [
         ("directional_chamfer", {"scale_step": 0}),
         ("directional_chamfer", {"outline_weight": 1.1}),
-        ("match_anything", {"ransac_max_iter": 0}),
     ],
 )
 def test_backend_options_fail_at_construction(backend, options):
