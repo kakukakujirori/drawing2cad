@@ -6,11 +6,13 @@ __pycache__/
 # logs / tmp
 *.log
 
-# generated experiment outputs (reproducible via scripts/)
+# data/prepare.py, runs and figures write these
 /data/*
 !/data/*_indices.txt
 !/data/prepare.py
 /outputs*
+/analysis/figures
+/analysis/tables
 
 # codebase
 .vscode/

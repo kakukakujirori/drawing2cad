@@ -1,0 +1,849 @@
+{
+  "version": "PB-rebuild-v1.0-review",
+  "status": "human_review_pending",
+  "input": "reviewed_corpus(2).json",
+  "old_codes_compatible": false,
+  "purpose": {
+    "P_ACCESS": {
+      "display_id": "P1",
+      "name_en": "Access drawing evidence",
+      "definition": "The immediate objective is to make drawing evidence available for general examination.",
+      "boundary_rule": "Classify a crop made to answer a specific question about shape or dimensions by the substantive objective of that question. Image manipulation alone is insufficient for this Purpose.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: source, metadata.",
+      "inclusion": "Obtaining the full image, enlarging or cropping it for general inspection, and checking the source's location or attributes.",
+      "exclusion": "Classify a crop made to answer a specific question about shape or dimensions by the substantive objective of that question. Image manipulation alone is insufficient for this Purpose.",
+      "children": {
+        "source": {
+          "definition": "Obtain or display the drawing evidence itself.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "metadata": {
+          "definition": "Check the source's location or attributes, such as its dimensions or format.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E01",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/0/annotation/episodes/0",
+          "event_index": 18,
+          "content_location": "data[0].content.args.image_path",
+          "quote": "/work/inputs/view_drawing.png",
+          "note_en": "The local objective is to obtain the complete drawing. The subsequent interpretation of a particular feature has its own objective."
+        }
+      ]
+    },
+    "P_INTERPRET": {
+      "display_id": "P2",
+      "name_en": "Resolve intended geometry",
+      "definition": "Resolve or narrow uncertainty about the shape or structure that the drawing represents.",
+      "boundary_rule": "Use P_QUANTIFY for finding a value when the geometry's meaning is established, and P_PLAN for deciding how to construct it in CAD. A generic objective such as \"check the shape\" provides too little evidence to distinguish these purposes.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: symbols, drawing_2d, spatial_3d, integrated.",
+      "inclusion": "Interpreting annotations, correspondence across projections, contours and hidden lines, solid and void regions, depth, connectivity, and occlusion.",
+      "exclusion": "Use P_QUANTIFY for finding a value when the geometry's meaning is established, and P_PLAN for deciding how to construct it in CAD. A generic objective such as \"check the shape\" provides too little evidence to distinguish these purposes.",
+      "children": {
+        "symbols": {
+          "definition": "Determine the meaning of dimensioning symbols, manufacturing instructions, or drafting conventions themselves.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "drawing_2d": {
+          "definition": "Interpret lines, contours, or view correspondence within the drawing or its projections, without making a claim about solid material, voids, or depth.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "spatial_3d": {
+          "definition": "Interpret physical features, surfaces, solid and void regions, depth, occlusion, or connectivity, including how 2D evidence maps to 3D structure.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "integrated": {
+          "definition": "A question in which 2D drawing organization and 3D structure are explicitly inseparable. Their mere proximity provides insufficient evidence.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "000364",
+          "episode_id": "E14",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/60/annotation/episodes/13",
+          "event_index": 933,
+          "content_location": "data[0].content.reasoning",
+          "quote": "Working out orientation gets tricky—I need to figure out which face each view is looking from, since the right-side view's left edge corresponds to the front face depending on which direction the viewer faces. I'm carefully reasoning through third-angle projection conventions to make sure I correctly map the slot's opening direction to the actual block geometry.",
+          "note_en": "The projection layout is used to infer which side the opening is actually on, beyond establishing the correspondence of lines within an image."
+        }
+      ]
+    },
+    "P_QUANTIFY": {
+      "display_id": "P3",
+      "name_en": "Determine geometric values",
+      "definition": "Determine or narrow down a geometric value, position, or numerical relationship.",
+      "boundary_rule": "Use P_INTERPRET for identifying a feature, P_REVISE for changing a value in the current model, and P_CHECK for evaluating an existing CAD model. Selecting a numerical value alone is insufficient for P_PLAN.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: image_2d, profile_2d, spatial_3d, construction_coordinates, integrated.",
+      "inclusion": "Pixel values, scale, dimensions, curve parameters, tangency points, construction coordinates, and numerical consistency under an established interpretation. This includes adopting rounded nominal values.",
+      "exclusion": "Use P_INTERPRET for identifying a feature, P_REVISE for changing a value in the current model, and P_CHECK for evaluating an existing CAD model. Selecting a numerical value alone is insufficient for P_PLAN.",
+      "children": {
+        "image_2d": {
+          "definition": "Determine image coordinates, lengths in pixels, or pixel scale.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "profile_2d": {
+          "definition": "Determine real-world dimensions or parameters of a planar profile or curve. Later extrusion alone leaves the quantity in the planar domain.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "spatial_3d": {
+          "definition": "Determine quantities such as wall thickness, blind or through depths, positions that relate multiple spatial axes, and volumes.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "construction_coordinates": {
+          "definition": "Explicitly derive coordinates or tangency points used in construction. Numeric literals alone provide insufficient evidence.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "integrated": {
+          "definition": "A numerical problem that explicitly and inseparably spans several domains. When the domain is unclear, leave the subtype unspecified.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sol_6.0",
+          "sample_id": "001014",
+          "episode_id": "E07",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/23/annotation/episodes/6",
+          "event_index": 366,
+          "content_location": "data[0].content.args.command",
+          "quote": "R=(d*d+diff*diff-rf*rf)/(2*(diff+rf))",
+          "note_en": "The numerical problem concerns a tangency condition. Where construction coordinates and planar-curve quantities overlap, retain the stated question and any supported optional domain facets."
+        }
+      ]
+    },
+    "P_PLAN": {
+      "display_id": "P4",
+      "name_en": "Specify construction",
+      "definition": "Decide on a representation, construction route, or implementation choice.",
+      "boundary_rule": "A passage appearing before code is insufficient for this code. Use P_BUILD for an explicit intent to add a feature, P_QUANTIFY for determining a dimension, and P_REVISE for an intent to change the current shape.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: representation, operations, scope, adoption.",
+      "inclusion": "CAD coordinate systems, sections and cutters, operation order, approximations, omissions, priorities, and decisions to adopt or reject implementation proposals.",
+      "exclusion": "A passage appearing before code is insufficient for this code. Use P_BUILD for an explicit intent to add a feature, P_QUANTIFY for determining a dimension, and P_REVISE for an intent to change the current shape.",
+      "children": {
+        "representation": {
+          "definition": "Choose a model representation, coordinate system, or structure, such as a sectional or solid representation.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "operations": {
+          "definition": "Choose operations, cutters, or construction order.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "scope": {
+          "definition": "Decide the implementation scope, including omissions, approximations, and priorities.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "adoption": {
+          "definition": "Adopt an implementation proposal or retain the current approach. Determining the dimension itself falls under P_QUANTIFY.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "001100",
+          "episode_id": "E06",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/64/annotation/episodes/5",
+          "event_index": 1099,
+          "content_location": "data[0].content.reasoning",
+          "quote": "Confirming 1189 as the leftmost reference point, giving a 100-unit dimension to 1812. I'm working out the pixel-to-unit conversion formulas for both axes, then planning to build this as a CadQuery sketch on the YZ plane using lines and three-point arcs to match the drawn curves.",
+          "note_en": "The model explicitly chooses a CadQuery sketch on the YZ plane using lines and three-point arcs. The excerpt also mentions pixel conversion. The construction route is specified through the sketch plane and primitives, and the evidence establishes a plan."
+        }
+      ]
+    },
+    "P_BUILD": {
+      "display_id": "P5",
+      "name_en": "Build model / feature",
+      "definition": "Intend to represent an initial model or a new geometric feature through CAD construction.",
+      "boundary_rule": "Evidence of implementation is optional. Use P_PLAN for choosing the construction approach alone, P_CHECK for a temporary feasibility test, and P_REVISE for changing an adopted representation.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: initial, add_feature, assembly.",
+      "inclusion": "Initial stock, holes, slots, additional features, patterns, and assemblies. An explicit construction objective qualifies even for an Episode with zero Moves.",
+      "exclusion": "Evidence of implementation is optional. Use P_PLAN for choosing the construction approach alone, P_CHECK for a temporary feasibility test, and P_REVISE for changing an adopted representation.",
+      "children": {
+        "initial": {
+          "definition": "Intend to construct the initial model, base body, or principal geometry.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "add_feature": {
+          "definition": "Intend to add a new feature, machining operation, or element.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "assembly": {
+          "definition": "Intend to assemble or arrange multiple elements.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E23",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/0/annotation/episodes/22",
+          "event_index": 3490,
+          "content_location": "data[0].content.reasoning",
+          "quote": "**Implementing base chamfer**",
+          "note_en": "The heading explicitly states an intent to implement a chamfer. It establishes the objective. This example was recoded from P_PLAN to P_BUILD under v0.2."
+        }
+      ]
+    },
+    "P_CHECK": {
+      "display_id": "P6",
+      "name_en": "Assess candidate / model",
+      "definition": "Intend to evaluate a candidate or model, or to localize a defect.",
+      "boundary_rule": "Use P_INTERPRET or P_QUANTIFY for questions concerning the drawing alone. Use P_VIEW if the immediate objective is solely to prepare an image. A stated assessment objective establishes intent, and separate evidence is needed to establish execution or success.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: feasibility, integrity, fidelity, diagnosis.",
+      "inclusion": "Feasibility tests, validity, connectivity, boundaries, solid counts, model-to-drawing agreement, and diagnosis of causes. An explicit testing objective qualifies even for an Episode with zero Moves.",
+      "exclusion": "Use P_INTERPRET or P_QUANTIFY for questions concerning the drawing alone. Use P_VIEW if the immediate objective is solely to prepare an image. A stated assessment objective establishes intent, and separate evidence is needed to establish execution or success.",
+      "children": {
+        "feasibility": {
+          "definition": "Test whether a candidate operation or construction proposal is feasible. Temporary files used to test a proposal before adopting it also qualify.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "integrity": {
+          "definition": "Evaluate internal model properties such as validity, connectivity, boundaries, or solid count.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "fidelity": {
+          "definition": "Intend to assess agreement between the model and the source drawing. Record any observed assessment result separately.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "diagnosis": {
+          "definition": "Identify the cause or location of a defect or discrepancy.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E16",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/0/annotation/episodes/15",
+          "event_index": 1077,
+          "content_location": "data[0].content.reasoning",
+          "quote": "**Testing pedestal-base fillet**",
+          "note_en": "A short heading can establish a feasibility-testing objective. Record test operations only when there is evidence of them."
+        }
+      ]
+    },
+    "P_REVISE": {
+      "display_id": "P7",
+      "name_en": "Revise adopted model",
+      "definition": "Intend to change, improve, or repair the adopted model or its source.",
+      "boundary_rule": "Evidence that a change succeeded or was saved is optional. Classify a temporary candidate test as P_CHECK and revisions solely to visualization or supporting procedures as P_VIEW or P_WORKFLOW, respectively.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: geometry, parameter, model_source.",
+      "inclusion": "Geometric corrections, parameter changes, source cleanup, and inspecting the source in preparation for a specific change. Proposed changes also qualify before execution.",
+      "exclusion": "Evidence that a change succeeded or was saved is optional. Classify a temporary candidate test as P_CHECK and revisions solely to visualization or supporting procedures as P_VIEW or P_WORKFLOW, respectively.",
+      "children": {
+        "geometry": {
+          "definition": "Change the current geometry, construction expressions or references, or the geometric representation.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "parameter": {
+          "definition": "Change a numeric parameter in the current model. This presupposes a value in an adopted model.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "model_source": {
+          "definition": "Clean up or improve the adopted model source, including removal of non-geometric dead code.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "000364",
+          "episode_id": "E31",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/60/annotation/episodes/30",
+          "event_index": 1720,
+          "content_location": "data[0].content.reasoning",
+          "quote": "I should remove the leftover hack code around the slot line",
+          "note_en": "The objective is to clean up the adopted source. Record the main objective separately from any local checks or exports used along the way."
+        }
+      ]
+    },
+    "P_VIEW": {
+      "display_id": "P8",
+      "name_en": "Prepare inspection views",
+      "definition": "Create or prepare a representation of the model for inspection.",
+      "boundary_rule": "Use P_CHECK/fidelity if the immediate objective is to judge agreement. Obtaining a render provides evidence of view preparation. A completed assessment requires separate evidence.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: projection, section, overlay, presentation.",
+      "inclusion": "Projections, renders, sections, overlays, and settings for orientation or presentation. Preparing an image can itself be the immediate objective.",
+      "exclusion": "Use P_CHECK/fidelity if the immediate objective is to judge agreement. Obtaining a render provides evidence of view preparation. A completed assessment requires separate evidence.",
+      "children": {
+        "projection": {
+          "definition": "Prepare a view such as a projection or render.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "section": {
+          "definition": "Prepare a representation for inspection based on a section.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "overlay": {
+          "definition": "Prepare an overlay of the model and source evidence for comparison.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "presentation": {
+          "definition": "Set the orientation, layout, or rendering conditions.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000405",
+          "episode_id": "E40",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/1/annotation/episodes/39",
+          "event_index": 2254,
+          "content_location": "data[0].content.reasoning",
+          "quote": "**Configuring three-view export**",
+          "note_en": "Preparing three orthographic views or similar images is the immediate objective. This demonstrates image preparation. Assessment requires separate evidence."
+        }
+      ]
+    },
+    "P_WORKFLOW": {
+      "display_id": "P9",
+      "name_en": "Enable technical workflow",
+      "definition": "Make the technical resources or procedures needed to continue available or understandable.",
+      "boundary_rule": "Use P_CHECK for a query about model geometry, P_VIEW when preparing an inspection image is the objective, and P_REVISE or P_BUILD for an intent to change or construct geometric definitions.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: capability, support, recovery.",
+      "inclusion": "Investigating APIs or libraries, preparing supporting scripts, and recovering from general runtime problems.",
+      "exclusion": "Use P_CHECK for a query about model geometry, P_VIEW when preparing an inspection image is the objective, and P_REVISE or P_BUILD for an intent to change or construct geometric definitions.",
+      "children": {
+        "capability": {
+          "definition": "Investigate a required API, library, capability, or interface.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "support": {
+          "definition": "Prepare supporting resources or procedures.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "recovery": {
+          "definition": "Restore progress after a failure in the execution environment or toolchain.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E22",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/0/annotation/episodes/21",
+          "event_index": 1587,
+          "content_location": "data[0].content.reasoning",
+          "quote": "**Checking SVG rendering support**",
+          "note_en": "The objective is to understand SVG functionality. The recorded method is reading source code and falls under B_WORKFLOW/source_read."
+        }
+      ]
+    },
+    "P_DELIVER": {
+      "display_id": "P10",
+      "name_en": "Complete delivery",
+      "definition": "Meet requirements for delivering a file, variable, interface, or other artifact.",
+      "boundary_rule": "Use P_CHECK for geometric validity or fidelity to the drawing. Treat saving during construction as incidental unless the evidence establishes a separate delivery objective.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: file_contract, export, handoff.",
+      "inclusion": "Artifact existence, the result variable or its final type, preparing an export, saving, and final handoff.",
+      "exclusion": "Use P_CHECK for geometric validity or fidelity to the drawing. Treat saving during construction as incidental unless the evidence establishes a separate delivery objective.",
+      "children": {
+        "file_contract": {
+          "definition": "Satisfy or check requirements for files, final variables, or their types.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "export": {
+          "definition": "Aim to export the final artifact.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "handoff": {
+          "definition": "Hand over the artifact or communicate its location or completion as part of final delivery.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sol_6.0",
+          "sample_id": "000405",
+          "episode_id": "E59",
+          "unit_type": "Episode",
+          "source_pointer": "/traces/21/annotation/episodes/58",
+          "event_index": 2360,
+          "content_location": "data[0].content.reasoning",
+          "quote": "**Checking final shape type**",
+          "note_en": "This check addresses an interface requirement concerning the final result type. General checks of solid validity fall under P_CHECK."
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "B_ACCESS": {
+      "display_id": "B1",
+      "name_en": "Access / reframe images",
+      "definition": "Retrieve, redisplay, or reframe existing visual evidence to make it easier to inspect.",
+      "boundary_rule": "Classify measurement, interpretation, and generating new CAD projections under their own Behavior categories. Opening an existing model image supports image access. Judging agreement requires separate evidence.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: source_image, model_image, reframe.",
+      "inclusion": "Loading, cropping, magnifying, rotating, applying a fixed grid, and retrying access.",
+      "exclusion": "Classify measurement, interpretation, and generating new CAD projections under their own Behavior categories. Opening an existing model image supports image access. Judging agreement requires separate evidence.",
+      "children": {
+        "source_image": {
+          "definition": "Retrieve or display the original drawing or another source image.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "model_image": {
+          "definition": "Retrieve or display an existing model image. This subtype covers access to an image already available.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "reframe": {
+          "definition": "Change the view of an existing image by cropping, enlarging, rotating, or similar operations.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "003291",
+          "episode_id": "E40",
+          "unit_type": "Move",
+          "source_pointer": "/traces/67/annotation/episodes/39/moves/7",
+          "event_index": 3290,
+          "content_location": "data[0].content.args.image_path",
+          "quote": "/work/s2.png",
+          "note_en": "The Move only loads a previously generated section image. The subsequent explicit comparison is a separate Move.",
+          "move_id": "M08"
+        }
+      ]
+    },
+    "B_EXTRACT": {
+      "display_id": "B2",
+      "name_en": "Extract observed givens",
+      "definition": "Read information directly observable in the source, such as symbols or pixel values.",
+      "boundary_rule": "Use B_CALCULATE when an equation, conversion, or fit produces a new quantity. Use B_RELATE for interpreting what a line represents. Numeric constants in code provide insufficient evidence of measurement.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: raster, annotation, visual_measure.",
+      "inclusion": "Pixel rows, runs, and thresholds, observed coordinates, and reading dimensions or annotations.",
+      "exclusion": "Use B_CALCULATE when an equation, conversion, or fit produces a new quantity. Use B_RELATE for interpreting what a line represents. Numeric constants in code provide insufficient evidence of measurement.",
+      "children": {
+        "raster": {
+          "definition": "Extract information programmatically, such as by scanning pixels, applying thresholds, identifying runs, or obtaining coordinates.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "annotation": {
+          "definition": "Explicitly read dimensions, symbols, or manufacturing annotations shown on the drawing.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "visual_measure": {
+          "definition": "Explicitly read an image coordinate or length without programmatic extraction. Use this code only when the source supports the visual measurement.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E07",
+          "unit_type": "Move",
+          "source_pointer": "/traces/0/annotation/episodes/6/moves/0",
+          "event_index": 498,
+          "content_location": "data[0].content.args.command",
+          "quote": "for x in [700,713,715,720,725,739,741,744,770,800,819,830,900,923,990]:",
+          "note_en": "Scanning runs of dark pixels yields observed positions. Calculating a dimension or estimating a circle from those positions is a different activity.",
+          "move_id": "M01"
+        }
+      ]
+    },
+    "B_CALCULATE": {
+      "display_id": "B3",
+      "name_en": "Calculate / fit geometry",
+      "definition": "Derive or estimate a new geometric quantity from numerical relationships.",
+      "boundary_rule": "Numeric literals, queries of existing CAD properties, and comparisons of candidate interpretations alone are excluded. Distinguish analytic calculation from fitting using the recorded operation and its objective. A library name alone is insufficient.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: calibrate_convert, analytic, fit_search, direct_arithmetic.",
+      "inclusion": "Scale conversion, equations and constraints, analytic tangency calculations, fitting or searching against observations, and arithmetic.",
+      "exclusion": "Numeric literals, queries of existing CAD properties, and comparisons of candidate interpretations alone are excluded. Distinguish analytic calculation from fitting using the recorded operation and its objective. A library name alone is insufficient.",
+      "children": {
+        "calibrate_convert": {
+          "definition": "Calibrate or convert between scales, such as pixels and physical dimensions. Reading input pixels may form part of the same coherent Move.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "analytic": {
+          "definition": "Solve equations, constraints, tangency conditions, or other construction mathematics. Solving exact conditions qualifies even when a numerical solver is used.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "fit_search": {
+          "definition": "Estimate values by searching or optimizing a residual against observations. Solving a system of exact equations belongs to analytic calculation.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "direct_arithmetic": {
+          "definition": "Perform explicit arithmetic such as addition, subtraction, multiplication, or division when no more specific calculation subtype is primary.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sol_6.0",
+          "sample_id": "001014",
+          "episode_id": "E07",
+          "unit_type": "Move",
+          "source_pointer": "/traces/23/annotation/episodes/6/moves/0",
+          "event_index": 366,
+          "content_location": "data[0].content.args.command",
+          "quote": "ro=91.15/2; rf=6.67; rw=46.67/2; d=50-rf; diff=ro-rf-rw",
+          "note_en": "The equation follows an exact tangency condition. The recorded operation is a Python calculation outside CAD construction, with no residual fitting involved.",
+          "move_id": "M01"
+        }
+      ]
+    },
+    "B_RELATE": {
+      "display_id": "B4",
+      "name_en": "Interpret / compare evidence",
+      "definition": "Interpret or compare evidence using recorded geometric relationships.",
+      "boundary_rule": "Require explicit interpretation or comparison. Isolated values, choices, image loading, or comparison inferred solely from the final selection provide insufficient evidence.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: spatial_inference, hypothesis_compare, numeric_compare, model_compare.",
+      "inclusion": "Reasoning about projections, visibility, or structure, comparing candidate explanations, evaluating numerical consistency, and judging agreement between a model and source evidence.",
+      "exclusion": "Require explicit interpretation or comparison. Isolated values, choices, image loading, or comparison inferred solely from the final selection provide insufficient evidence.",
+      "children": {
+        "spatial_inference": {
+          "definition": "Infer shape or spatial relationships from contours, projections, visibility, or connectivity. A competing hypothesis is optional.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "hypothesis_compare": {
+          "definition": "Explicitly compare different geometric or structural explanations and their consequences, for example a boss versus a hole, a circle versus an ellipse, or different depth structures.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "numeric_compare": {
+          "definition": "Explicitly compare quantities, dimensions, residuals, or numerical consistency. Comparing alternative radii within the same geometric interpretation usually falls here.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "model_compare": {
+          "definition": "Explicitly judge agreement or disagreement between a generated model or view and the source evidence. Displaying a render alone provides insufficient evidence.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "003291",
+          "episode_id": "E40",
+          "unit_type": "Move",
+          "source_pointer": "/traces/67/annotation/episodes/39/moves/8",
+          "event_index": 3469,
+          "content_location": "data[0].content.reasoning",
+          "quote": "This matches the front view well, with the fillet applied correctly since no failure was printed, and the counterbore and pocket dimensions check out against the drawing.",
+          "note_en": "The excerpt states a judgment about agreement with the original drawing. A validity result alone provides insufficient evidence for this Behavior.",
+          "move_id": "M09"
+        }
+      ]
+    },
+    "B_DECIDE": {
+      "display_id": "B5",
+      "name_en": "Formulate / adopt choices",
+      "definition": "Formulate or adopt a modeling choice.",
+      "boundary_rule": "Feature code alone provides insufficient evidence of a separate planning Move. Classify comparison without an adopted choice as B_RELATE.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: representation_plan, adopt_parameter, approximate_scope, choose_strategy.",
+      "inclusion": "Choosing a construction proposal, adopting values, explicitly omitting, rounding, or prioritizing details, or selecting an investigation strategy.",
+      "exclusion": "Feature code alone provides insufficient evidence of a separate planning Move. Classify comparison without an adopted choice as B_RELATE.",
+      "children": {
+        "representation_plan": {
+          "definition": "Specify a coordinate system, section, cutter, construction route, or operation order.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "adopt_parameter": {
+          "definition": "Adopt a numeric parameter. This Behavior may occur under P_QUANTIFY when the immediate objective is to determine the value.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "approximate_scope": {
+          "definition": "Explicitly decide to omit, approximate, round, accept, or prioritize a detail.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "choose_strategy": {
+          "definition": "Choose an approach to investigating or resolving a question. Merely executing an operation provides insufficient evidence of a strategy choice.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "001100",
+          "episode_id": "E41",
+          "unit_type": "Move",
+          "source_pointer": "/traces/64/annotation/episodes/40/moves/0",
+          "event_index": 3573,
+          "content_location": "data[0].content.reasoning",
+          "quote": "There's some leftover dead code in model.py, but it's harmless so I'll leave it as is rather than risk a cleanup.",
+          "note_en": "The decision to retain the current state is explicit. Assign the Purpose independently based on the immediate question, for example P_PLAN, P_QUANTIFY, or P_REVISE.",
+          "move_id": "M01"
+        }
+      ]
+    },
+    "B_CODE": {
+      "display_id": "B6",
+      "name_en": "Encode / edit CAD geometry",
+      "definition": "Write or change definitions of CAD geometry or construction, for example in code.",
+      "boundary_rule": "Use B_VISUALIZE or B_WORKFLOW for visualization-only or supporting code. The recorded presence of code establishes the definition, and separate evidence establishes execution or success.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: sketch, solid_boolean, edge_treatment, transform_pattern, parameter_edit, geometry_edit, compound_cad.",
+      "inclusion": "Both initial geometry and revised geometry share this parent code. This includes text replacements that change equations, references, or shape.",
+      "exclusion": "Use B_VISUALIZE or B_WORKFLOW for visualization-only or supporting code. The recorded presence of code establishes the definition, and separate evidence establishes execution or success.",
+      "children": {
+        "sketch": {
+          "definition": "Define CAD geometry such as lines, arcs, wires, or planar sections.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "solid_boolean": {
+          "definition": "Construct solids through operations such as extrusion, revolution, union, difference, or intersection.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "edge_treatment": {
+          "definition": "Apply an edge treatment such as a fillet or chamfer.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "transform_pattern": {
+          "definition": "Transform, move, or pattern model geometry. Temporary coordinate transforms used solely for display fall under visualization.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "parameter_edit": {
+          "definition": "Change a numeric parameter in an existing CAD definition.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "geometry_edit": {
+          "definition": "Change expressions, references, construction operations, or geometry that define the CAD model. Non-geometric dead-code cleanup falls under workflow support.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "compound_cad": {
+          "definition": "A coherent set of inseparable CAD operations that no single subtype adequately describes. Keep methods from other parent categories explicit.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "003291",
+          "episode_id": "E40",
+          "unit_type": "Move",
+          "source_pointer": "/traces/67/annotation/episodes/39/moves/4",
+          "event_index": 3278,
+          "content_location": "data[0].content.args.command",
+          "quote": ".radiusArc((58.6, 10.75), -4.1)",
+          "note_en": "The sign of the arc changes actual CAD geometry. The effect of the edit determines its label, regardless of the text replacement mechanism.",
+          "move_id": "M05"
+        }
+      ]
+    },
+    "B_QUERY": {
+      "display_id": "B7",
+      "name_en": "Run / query CAD model",
+      "definition": "Execute a candidate or model, or query its geometric state.",
+      "boundary_rule": "Reserve this code for executing or querying a candidate or model. Writing CAD code alone, probing an API, and external mathematical calculation fall under other codes. A valid solid still requires separate evidence of drawing agreement.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: aggregate, local, trial_execute.",
+      "inclusion": "Validity, volume, boundaries, topology and local values, and feasibility trials with their feedback.",
+      "exclusion": "Reserve this code for executing or querying a candidate or model. Writing CAD code alone, probing an API, and external mathematical calculation fall under other codes. A valid solid still requires separate evidence of drawing agreement.",
+      "children": {
+        "aggregate": {
+          "definition": "Query global properties such as validity, volume, bounding box, or solid count.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "local": {
+          "definition": "Query faces, edges, local topology, or numerical section properties. A numerical section query alone belongs here.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "trial_execute": {
+          "definition": "Run a candidate to obtain or seek feedback on feasibility or behavior. Failed trials also qualify.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_sonnet_5.5",
+          "sample_id": "000364",
+          "episode_id": "E31",
+          "unit_type": "Move",
+          "source_pointer": "/traces/60/annotation/episodes/30/moves/2",
+          "event_index": 1721,
+          "content_location": "data[0].content.args.command",
+          "quote": "print(v.isValid(),v.Volume(),len(result.solids().vals()))",
+          "note_en": "The Move executes the model and queries global properties. B_QUERY can also apply to checks within an Episode whose Purpose is P_REVISE.",
+          "move_id": "M03"
+        }
+      ]
+    },
+    "B_VISUALIZE": {
+      "display_id": "B8",
+      "name_en": "Generate inspection views",
+      "definition": "Generate visual evidence from CAD for inspection.",
+      "boundary_rule": "Use B_ACCESS for loading an existing image, B_RELATE/model_compare for an explicit judgment of agreement, and B_QUERY for a purely numerical section query.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: projection_render, true_section, edge_sampling, overlay, visualization_code.",
+      "inclusion": "Projections, true sections, edge sampling, overlays, and visualization code.",
+      "exclusion": "Use B_ACCESS for loading an existing image, B_RELATE/model_compare for an explicit judgment of agreement, and B_QUERY for a purely numerical section query.",
+      "children": {
+        "projection_render": {
+          "definition": "Generate a projection or rendered image.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "true_section": {
+          "definition": "Generate a visual representation of a true section, for example by intersecting the model with a section plane.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "edge_sampling": {
+          "definition": "Sample CAD edges to generate a line drawing or a similar representation for inspection.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "overlay": {
+          "definition": "Overlay source evidence and a CAD representation for comparison.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "visualization_code": {
+          "definition": "Define a procedure for generating inspection graphics. This includes temporary view transforms that leave the geometry intact.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E30",
+          "unit_type": "Move",
+          "source_pointer": "/traces/0/annotation/episodes/29/moves/0",
+          "event_index": 4157,
+          "content_location": "data[0].content.args.command",
+          "quote": "cat > /work/render_views.py <<'PY'",
+          "note_en": "The excerpt records a continuous activity that generates a projection of the CAD model for inspection. Preserve image acquisition bundled into the original Move.",
+          "move_id": "M01"
+        }
+      ]
+    },
+    "B_WORKFLOW": {
+      "display_id": "B9",
+      "name_en": "Inspect / edit workflow",
+      "definition": "Investigate or operate technical implementation resources or supporting procedures.",
+      "boundary_rule": "Use B_CODE when the model's shape definition changes. Reading source code is a source inspection activity. Classify a text replacement by what it changes.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: capability_probe, source_read, file_metadata, support_edit, runtime_recovery.",
+      "inclusion": "Checking APIs, reading source code, inspecting file attributes, editing supporting procedures, and recovering from runtime problems.",
+      "exclusion": "Use B_CODE when the model's shape definition changes. Reading source code is a source inspection activity. Classify a text replacement by what it changes.",
+      "children": {
+        "capability_probe": {
+          "definition": "Investigate or test available APIs, signatures, capabilities, or the execution environment.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "source_read": {
+          "definition": "Read model, library, or supporting source code. This applies when the recorded method is reading source, even if the objective is to investigate an API.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "file_metadata": {
+          "definition": "Inspect a file's location, existence, type, size, or other attributes.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "support_edit": {
+          "definition": "Edit supporting or visualization procedures. This includes cleanup of model source that leaves the geometry intact.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "runtime_recovery": {
+          "definition": "Perform an action to recover from failures in execution, dependencies, or the environment. Use the geometry-editing code for changes to shape definitions.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E22",
+          "unit_type": "Move",
+          "source_pointer": "/traces/0/annotation/episodes/21/moves/0",
+          "event_index": 1588,
+          "content_location": "data[0].content.args.command",
+          "quote": "print(inspect.getsource(exporters.svg.getSVG)[0:15000])",
+          "note_en": "The Move reads source with inspect.getsource. Preserve source_read as the recorded method even when the objective is to understand a capability.",
+          "move_id": "M01"
+        }
+      ]
+    },
+    "B_SERIALIZE": {
+      "display_id": "B10",
+      "name_en": "Save / export artifacts",
+      "definition": "Record saving, exporting, or handing off an artifact when it is a substantive operation.",
+      "boundary_rule": "Include a write during construction or visualization only if the original Move records it as a substantive method. An export attempt establishes that the operation was tried. Validity requires separate evidence.",
+      "subcodes_rule": "Subcodes are optional. Use one only when supported by the evidence. The parent code alone is valid. Subcodes: model_export, source_save, final_handoff.",
+      "inclusion": "Exporting a model, saving source, or communicating the final artifact location or completion at handoff.",
+      "exclusion": "Include a write during construction or visualization only if the original Move records it as a substantive method. An export attempt establishes that the operation was tried. Validity requires separate evidence.",
+      "children": {
+        "model_export": {
+          "definition": "Export the model to a format such as STEP or BREP. Diagnostic exports also qualify as a method.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "source_save": {
+          "definition": "Save source as a substantive artifact-saving operation. Include writes in CAD code only when the source establishes a substantive save activity.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        },
+        "final_handoff": {
+          "definition": "Hand off the final artifact or communicate its location or completion.",
+          "use_rule": "Apply only when the parent definition and exclusion rules are satisfied and the evidence explicitly supports this additional condition."
+        }
+      },
+      "examples": [
+        {
+          "model": "native_astra_6.0",
+          "sample_id": "000364",
+          "episode_id": "E29",
+          "unit_type": "Move",
+          "source_pointer": "/traces/0/annotation/episodes/28/moves/2",
+          "event_index": 3501,
+          "content_location": "data[0].content.args.command",
+          "quote": "cq.exporters.export(s,'/work/full.brep')",
+          "note_en": "The Move explicitly exports a BREP for diagnosis. B_SERIALIZE can apply under a Purpose other than delivery.",
+          "move_id": "M03"
+        }
+      ]
+    }
+  },
+  "scope": "NEW corpus only; intention-based Purpose; recorded-method Behavior; no R axis",
+  "diagnostic_agreement": {
+    "version": "v0.1",
+    "purpose_parent": [
+      459,
+      543
+    ],
+    "behavior_parent": [
+      370,
+      397
+    ],
+    "purpose_optional": [
+      350,
+      543
+    ],
+    "behavior_optional": [
+      289,
+      397
+    ],
+    "interpretation": "Independent LLM reapplication diagnostic only; not human reliability or final-codebook validation."
+  },
+  "application_rules": {
+    "purpose": "Identify the intended immediate completion condition of the existing Episode. Evidence of execution or achievement is optional.",
+    "behavior": "Identify the substantive operation or information transformation recorded in the existing Move. Code provides evidence of what was written. Execution and success require separate evidence.",
+    "numeric_execution": "An explicitly encoded numerical derivation can qualify as B_CALCULATE. Use numeric_execution_audit to distinguish a separate external numerical trial, an encoded calculation, insufficient quotation evidence, and an absent link to a tool request. Determine the form of execution from its own evidence.",
+    "zero_move": "Assign only a Purpose. Treat unobserved Behaviors as unknown, including whether any action took place.",
+    "granularity": "If the parent is supported but the child is unclear, set subcode=null. If the parent is also unclear, set primary=null and retain the supported alternatives and reasons.",
+    "secondary": "Use secondary codes only when the original Move explicitly combines substantive methods from different parent categories. Exclude incidental imports, printing, and saves.",
+    "primary": "Choose the primary code by the local method or the decisive transformation of information. Purpose, tool name, and code length are insufficient for this choice. Use compound_primary_uncertain when the candidates are equally supported.",
+    "same_parent": "For multiple methods under one parent, use the primary subcode and subcode_facets. Preserve the original Move as a unit.",
+    "geometry_domain": "Choose the domain based on the relationships in the question. A planar profile remains in the planar domain if the sole 3D consideration is that it will later be extruded. Use construction_coordinates only for an explicit derivation.",
+    "evidence": "Cross-check the objective, target, boundary, quotations, and surrounding context from Stage A. Record earlier methods only when the source supports them at the time.",
+    "outcome": "Record attempted action, execution, success, internal validity, and fidelity to the drawing as separate evidentiary claims.",
+    "classification": "Record semantic judgments explicitly. Mechanical processing is limited to joining on IDs, expanding records, and checking counts. Classification requires semantic judgment."
+  },
+  "provenance": {
+    "authoritative_definitions": [
+      "work/stage_bc_restart/provisional_codebook.md",
+      "work/stage_bc_restart/codebook_v0_2_clarifications.md"
+    ],
+    "new_corpus_only": true,
+    "human_review_status": "pending",
+    "example_join": "Explicit IDs with source excerpts; earlier assignment labels are not used to infer current definitions.",
+    "revision_note": "v0.2 intention rule incorporated; initial BUILD does not require observed implementation."
+  }
+}

@@ -16,6 +16,8 @@ Extensive evaluations across three benchmarks show that our training-free harnes
 | --- | --- |
 | [`zeroshot/`](zeroshot/README.md) | The coder-auditor harness, the Native baselines, and scoring |
 | [`dim_drawer/`](dim_drawer/README.md) | Adds dimensions to the ECCV drawings and scales their STEP files to match |
+| [`analysis/`](analysis/) | Section 3 trace annotations, their codebook and extraction protocol; `python analysis/plot_review2.py` draws the observation figures into `analysis/figures/` |
+| [`data/`](#data) | Sample IDs of the benchmarks and the script that builds them |
 | `tests/` | Unit and integration tests (`python -m pytest tests`) |
 
 ## Environments
