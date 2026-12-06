@@ -28,6 +28,12 @@ The staged entry point requires an explicit model preset.
 | `_openrouter` | Set `OPENROUTER_API_KEY` in the shell. |
 | `_claude` | Run `claude auth login` or set `CLAUDE_CODE_OAUTH_TOKEN`. |
 
+Each request carries at most `image_history_limit` images, always including the
+input drawing. Past that limit, older images are dropped in batches so the
+provider's prompt cache keeps each request's beginning. The paper's runs dropped
+the oldest image on every request instead; `+model.image_history_batch=false`
+restores that.
+
 ## Inputs
 
 Each input preset selects a drawing and a ground-truth STEP by sample ID.
