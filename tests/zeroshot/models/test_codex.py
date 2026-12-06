@@ -342,3 +342,31 @@ def test_completed_tool_arguments_survive_codex_stream(
     assert {
         key: json.loads(part["arguments"]) for key, part in content_calls.items()
     } == {key: call["args"] for key, call in expected.items()}
+
+
+def test_each_model_sends_its_own_session_id_on_every_request():
+    _, events = _tool_response_events("full", False)
+    sse = "".join(f"data: {json.dumps(event)}\n\n" for event in events).encode()
+    sessions = []
+
+    def respond(request):
+        sessions.append(request.headers.get("session_id"))
+        return httpx.Response(
+            200, content=sse, headers={"content-type": "text/event-stream"}
+        )
+
+    def model():
+        return ChatCodex(
+            model="gpt-6-luna",
+            token_provider=_TestTokenProvider(),
+            max_retries=0,
+            http_client=httpx.Client(transport=httpx.MockTransport(respond)),
+            http_async_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),
+        )
+
+    first, second = model(), model()
+    first.invoke("Inspect the views.")
+    asyncio.run(first.ainvoke("Inspect the views."))
+    second.invoke("Inspect the views.")
+
+    assert sessions[0] and sessions[0] == sessions[1] != sessions[2]

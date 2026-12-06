@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Iterator
 from typing import Any, override
+from uuid import uuid4
 
 import openai
 from langchain_core.callbacks import (
@@ -21,7 +22,7 @@ from langchain_openai.chat_models.codex import (
     _CODEX_HEADERS_KWARG,
     _ChatOpenAICodex,
 )
-from pydantic import Field
+from pydantic import Field, PrivateAttr
 
 from .image_history import trim_image_history
 
@@ -78,6 +79,13 @@ class ChatCodex(_ChatOpenAICodex):
     # Drop old images in batches once past the limit, so the prompt cache keeps
     # each request's beginning until the next drop.
     image_history_batch: bool = True
+    # The backend routes one session's requests to the machine with its prompt
+    # cache; without the header they scatter and mostly miss it.
+    _session_id: str = PrivateAttr(default_factory=lambda: str(uuid4()))
+
+    @override
+    def _build_headers(self, account_id: str | None) -> dict[str, str]:
+        return {**super()._build_headers(account_id), "session_id": self._session_id}
 
     @override
     def _get_request_payload(
