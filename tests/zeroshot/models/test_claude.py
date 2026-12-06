@@ -220,8 +220,9 @@ def test_image_history_keeps_the_drawing_and_the_newest_tool_images():
         if part.get("type") == "image"
     ]
     assert images[0]["source"]["data"] == "ZHJhd2luZw=="
+    # Past the limit, the newest within half the room stay until the next drop.
     assert [image["source"]["data"] for image in images[1:]] == [
-        f"{i}AAA" for i in range(2, 9)
+        f"{i}AAA" for i in range(5, 9)
     ]
     # The transcript the agent keeps is not pruned.
     assert all(isinstance(m.content, list) for m in messages if m.type == "tool")

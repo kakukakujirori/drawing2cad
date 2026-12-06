@@ -32,7 +32,9 @@ def _image_urls(value):
 @pytest.mark.parametrize(
     "config_path", sorted(_CONFIGS.glob("*.yaml")), ids=lambda p: p.stem
 )
-def test_every_model_config_limits_request_images_to_eight(config_path, monkeypatch):
+def test_every_model_config_drops_images_in_batches_past_eight(
+    config_path, monkeypatch
+):
     config = OmegaConf.load(config_path).model
     assert config.image_history_limit == 8
     monkeypatch.setattr(_ChatOpenAICodex, "_codex_headers_sync", lambda self: {})
@@ -64,9 +66,10 @@ def test_every_model_config_limits_request_images_to_eight(config_path, monkeypa
         payload = model._build_payload(messages)
     else:
         payload = model._get_request_payload(messages)
+    # The overflow keeps the newest within half the room, until the next one.
     assert _image_urls(payload) == [
         "https://example.test/drawing.png",
-        *[f"https://example.test/{i}.png" for i in range(1, 8)],
+        *[f"https://example.test/{i}.png" for i in range(5, 8)],
     ]
     assert [message.model_dump() for message in messages] == before
     assert "image_history_limit" not in getattr(model, "model_kwargs", {})

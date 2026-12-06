@@ -420,8 +420,12 @@ def _input_image(name: str) -> dict[str, Any]:
     return create_image_block(url=f"https://example.test/{name}.png", id=INPUT_IMAGE_ID)
 
 
-@pytest.mark.parametrize("limit", [None, 8, 1])
-def test_image_cap_keeps_sources_newest_images_and_complete_parallel_groups(limit):
+@pytest.mark.parametrize(
+    ("limit", "kept"), [(None, range(8)), (8, range(5, 8)), (1, range(0))]
+)
+def test_image_cap_keeps_sources_newest_images_and_complete_parallel_groups(
+    limit, kept
+):
     model = ChatOpenRouter(
         model="test",
         api_key="EMPTY",
@@ -454,7 +458,6 @@ def test_image_cap_keeps_sources_newest_images_and_complete_parallel_groups(limi
 
     dicts, params = model._create_message_dicts(messages, None)
 
-    kept = range(8) if limit is None else range(9 - limit, 8)
     urls = [
         part["image_url"]["url"]
         for message in dicts

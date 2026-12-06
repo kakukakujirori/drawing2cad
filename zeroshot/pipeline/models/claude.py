@@ -469,6 +469,9 @@ class ChatClaude(BaseChatModel):
     )
     # None sends every image; anchors remain even if they exceed this budget.
     image_history_limit: int | None = Field(default=None, gt=0, strict=True)
+    # Drop old images in batches once past the limit, so the prompt cache keeps
+    # each request's beginning until the next drop.
+    image_history_batch: bool = True
     # Top-level automatic caching: its breakpoint follows the end of the
     # conversation, so each request reads the prefix the one before it wrote.
     # A cache entry lives this long from the start of the request that last
@@ -537,7 +540,9 @@ class ChatClaude(BaseChatModel):
         # Prune copies of the same LangChain messages the other backends see;
         # stored conversation messages stay intact.
         if self.image_history_limit is not None:
-            messages = trim_image_history(messages, self.image_history_limit)
+            messages = trim_image_history(
+                messages, self.image_history_limit, batch=self.image_history_batch
+            )
         messages = trim_thinking_history(messages, self.thinking_replay_budget)
         system_prompt, formatted_messages = _format_messages_for_anthropic(messages)
         billing_header = (

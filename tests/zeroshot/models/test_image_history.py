@@ -110,6 +110,6 @@ def test_render_feedback_larger_than_the_room_keeps_its_newest_images() -> None:
 def test_without_batch_each_request_over_the_limit_drops_the_oldest_image() -> None:
     history = [_drawing(), *[_loaded(f"crop{n}") for n in range(7)]]
 
-    shown = _shown(trim_image_history(history, 6))
+    shown = _shown(trim_image_history(history, 6, batch=False))
 
     assert shown == ["drawing", "crop2", "crop3", "crop4", "crop5", "crop6"]

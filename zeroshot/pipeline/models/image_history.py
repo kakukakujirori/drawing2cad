@@ -52,7 +52,7 @@ def trim_image_history(
     limit: int | None,
     *,
     strict: bool = False,
-    batch: bool = False,
+    batch: bool,
 ) -> list[BaseMessage]:
     """Limit request images to the input drawings and the newest others.
 

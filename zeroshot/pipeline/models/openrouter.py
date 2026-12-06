@@ -92,6 +92,9 @@ class ChatOpenRouter(_ChatOpenRouter):
 
     # None sends every image; protected images must fit the configured hard limit.
     image_history_limit: int | None = Field(default=None, gt=0, strict=True)
+    # Drop old images in batches once past the limit, so the prompt cache keeps
+    # each request's beginning until the next drop.
+    image_history_batch: bool = True
     supports_forced_tool_choice: bool = True
     use_json_object_for_structured_output: bool = Field(
         default=False,
@@ -279,7 +282,12 @@ class ChatOpenRouter(_ChatOpenRouter):
         # OpenRouter serializes through this hook (Chat Completions API).
         # Share image selection with Codex before backend-specific conversion
         # and tool-image lifting; do not edit the saved BaseMessage history.
-        messages = trim_image_history(messages, self.image_history_limit, strict=True)
+        messages = trim_image_history(
+            messages,
+            self.image_history_limit,
+            strict=True,
+            batch=self.image_history_batch,
+        )
         message_dicts, params = super()._create_message_dicts(messages, stop)
         for message_dict in message_dicts:
             _drop_block_ids(message_dict)

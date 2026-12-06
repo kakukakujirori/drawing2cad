@@ -75,6 +75,9 @@ class ChatCodex(_ChatOpenAICodex):
 
     # None sends every image; anchors remain even if they exceed this budget.
     image_history_limit: int | None = Field(default=None, gt=0, strict=True)
+    # Drop old images in batches once past the limit, so the prompt cache keeps
+    # each request's beginning until the next drop.
+    image_history_batch: bool = True
 
     @override
     def _get_request_payload(
@@ -89,7 +92,9 @@ class ChatCodex(_ChatOpenAICodex):
         # conversion to the parent. Stored conversation messages stay intact.
         if self.image_history_limit is not None:
             input_ = trim_image_history(
-                self._convert_input(input_).to_messages(), self.image_history_limit
+                self._convert_input(input_).to_messages(),
+                self.image_history_limit,
+                batch=self.image_history_batch,
             )
         return super()._get_request_payload(input_, stop=stop, **kwargs)
 
