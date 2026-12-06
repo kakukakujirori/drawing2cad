@@ -77,9 +77,10 @@ STAGES = {
 }
 ASSET_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".dxf", ".step", ".stp"}
 INTRODUCTION = (
-    "提出結果に対してユーザーからの質問が届きました。以下対話形式で回答してください。\n"
-    "過去の提出内容は /work/reconstruction.json に保存されています。"
-    "個別の提出用JSONやmodel.pyは置かれていません。必要なコードはprogram_sourceから取り出せます。"
+    "A user has questions about your submission. Answer them in the conversation below.\n"
+    "Your past submissions are saved in /work/reconstruction.json. The individual "
+    "submission JSON files and model.py are not in the workspace; take any code you "
+    "need from program_source."
 )
 
 
@@ -373,7 +374,7 @@ def converse(
     initial = copy.deepcopy(source.values[f"{stage}_state"]["messages"])
     introduction = INTRODUCTION
     if source.values.get("audit_report") is not None:
-        introduction += "\nAudit submission are saved at /work/audit_report.json."
+        introduction += "\nThe audit submission is saved at /work/audit_report.json."
     if missing:
         introduction += "\nMissing reference files are not available:\n" + "\n".join(
             missing
