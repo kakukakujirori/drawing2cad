@@ -8,8 +8,6 @@ __pycache__/
 
 # generated experiment outputs (reproducible via scripts/)
 /data
-/experiments_dep
-/logs
 /outputs*
 
 # codebase

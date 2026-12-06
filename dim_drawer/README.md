@@ -1,16 +1,20 @@
 # dim_drawer
 
-Adds dimension annotations to un-dimensioned 2D drawings and renders them to PNG.
+Adds dimensions to geometry-only DXF drawings and renders them to PNG.
+The ECCV subset includes the original drawings in
+`data/test_eccv/techdraw_undimensioned/`, the dimensioned DXFs and PNGs in
+`data/test_eccv/techdraw/`, and the millimetre-scale reference STEP files in
+`data/test_eccv/target_step/`.
 
-`data/test_vlm/techdraw/dxf` carries geometry only. Real drawings reach us as raster
-images with dimensions on them, so this turns the DXF source into a plausible
-annotated drawing that can be fed to the pipeline as an image.
+## Add dimensions to a DXF
 
-## Usage
+Activate the environment and run from the repository root. This example
+annotates one of the original ECCV drawings. [Environment setup](../README.md#environments)
 
 ```bash
 conda activate drawing2cad
-python -m dim_drawer data/test_vlm/techdraw/dxf/*.dxf --out data/test_vlm/techdraw_dimensioned
+python -m dim_drawer data/test_eccv/techdraw_undimensioned/000364.dxf \
+  --out "$(mktemp -d)"
 ```
 
 Writes `<stem>_dim.dxf` and `<stem>_dim.png` per input. The DXF is the source
@@ -26,20 +30,26 @@ from dim_drawer import annotate
 dxf, png, n_dims, n_views, line_style = annotate("part.dxf", "out/", seed=0)
 ```
 
-To match the normalized STEP targets to the DXF's millimetre dimensions:
+## Match STEP scale to the ECCV drawings
+
+`data/test_eccv/target_step_scaled/` contains the normalized input STEP files.
+`scale_step` pairs each `<id>.step` with `<id>.dxf` in
+`techdraw_undimensioned/`. The example writes the recomputed millimetre-scale
+targets to a temporary directory.
 
 ```bash
+out_dir=$(mktemp -d)
 python -m dim_drawer.scale_step \
-  --step-dir data/test_vlm/target_step \
-  --dxf-dir data/test_vlm/techdraw/dxf \
-  --out data/test_vlm/target_step_ori
+  --step-dir data/test_eccv/target_step_scaled \
+  --dxf-dir data/test_eccv/techdraw_undimensioned \
+  --out "$out_dir"
+printf 'Scaled STEP files are in %s\n' "$out_dir"
 ```
 
 Each part gets one uniform scale fitted to all six view extents. The exported
 STEP is read back and checked against every view within `--tolerance-mm`
 (default 0.01 mm) before it replaces the output; input STEPs are preserved.
-This assumes the third-angle front XY / top XZ / right ZY arrangement. The
-`target_step_ori` outputs are the millimetre-scale targets for this dataset.
+This assumes the third-angle front XY / top XZ / right ZY arrangement.
 Parts that fail a check are skipped and printed as `<stem>: skipped: <reason>`.
 A skipped part keeps any earlier output, so write to an empty `--out`.
 

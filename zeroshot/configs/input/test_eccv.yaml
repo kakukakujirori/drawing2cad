@@ -10,7 +10,7 @@ sample:
       - name: view_drawing
         role: full_page
         file: data/test_eccv/techdraw/${sample.sample_id}_dim.png
-  target_step_path: data/test_eccv/target_step_ori/${sample.sample_id}.step
+  target_step_path: data/test_eccv/target_step/${sample.sample_id}.step
 
 artifact_presenter:
   input: "image"

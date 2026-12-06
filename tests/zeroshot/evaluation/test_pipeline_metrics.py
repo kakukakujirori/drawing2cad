@@ -60,7 +60,7 @@ def test_default_config_uses_corrected_target_and_new_scorer():
     with initialize_config_dir(config_dir=str(directory), version_base="1.3"):
         config = compose(config_name="default")
     assert (
-        config.sample.target_step_path == "data/test_eccv/target_step_ori/000364.step"
+        config.sample.target_step_path == "data/test_eccv/target_step/000364.step"
     )
     scorer = instantiate(config.evaluation.scorer)
     assert isinstance(scorer, StepScorer)
