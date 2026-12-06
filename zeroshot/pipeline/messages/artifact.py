@@ -13,6 +13,7 @@ from langchain_core.messages.content import (
 )
 
 from zeroshot.pipeline.messages.manifest import FeedbackManifest
+from zeroshot.pipeline.models.image_history import FEEDBACK_IMAGE_ID
 from zeroshot.pipeline.sandbox import SandboxWorkdir
 from zeroshot.pipeline.stages.interpretation.contracts import (
     PICTORIAL_VIEWS,
@@ -202,7 +203,12 @@ def build_feedback_message_blocks(
         lines = [heading, *presented.listing(), *failed, ""]
         blocks: list[ContentBlock] = [create_text_block("\n".join(lines))]
         if mode == "image":
-            blocks.extend(presented.images())
+            blocks.extend(
+                {**block, "id": FEEDBACK_IMAGE_ID}
+                if block["type"] == "image"
+                else block
+                for block in presented.images()
+            )
         paths = {
             f"{sheet.name} PNG": png
             for sheet in artifacts.drawing
@@ -225,6 +231,7 @@ def build_feedback_message_blocks(
                 create_image_block(
                     base64=base64.b64encode(path.read_bytes()).decode("ascii"),
                     mime_type=_MIME_TYPES[path.suffix.lower()],
+                    id=FEEDBACK_IMAGE_ID,
                 )
             )
     return blocks

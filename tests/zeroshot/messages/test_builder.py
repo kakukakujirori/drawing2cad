@@ -19,7 +19,7 @@ from zeroshot.pipeline.messages.artifact import (
     build_feedback_message_blocks,
 )
 from zeroshot.pipeline.messages.manifest import FeedbackManifest, InputManifest
-from zeroshot.pipeline.models.image_history import INPUT_IMAGE_ID
+from zeroshot.pipeline.models.image_history import FEEDBACK_IMAGE_ID, INPUT_IMAGE_ID
 from zeroshot.pipeline.sandbox import SandboxWorkdir
 from zeroshot.pipeline.stages._base.prompt import StageInstructions
 from zeroshot.pipeline.stages.interpretation.contracts import (
@@ -334,6 +334,28 @@ def test_attached_input_drawings_are_marked_for_the_image_history(
 
     images = [block for block in blocks if block["type"] == "image"]
     assert images and all(block["id"] == INPUT_IMAGE_ID for block in images)
+
+
+def test_attached_render_feedback_is_marked_for_the_image_history(
+    tmp_path: Path, workdir: SandboxWorkdir
+) -> None:
+    projected = _view(
+        "view_projected_front", View.FRONT, _write(tmp_path / "front.png", b"")
+    )
+    unmatched = _write(tmp_path / "front_unmatched.png", b"")
+
+    blocks = [
+        *build_feedback_message_blocks(
+            _feedback_manifest(sheets=(projected,)), workdir, mode="image"
+        ),
+        *build_feedback_message_blocks(
+            {"view_front unmatched": unmatched}, workdir, mode="image"
+        ),
+    ]
+
+    images = [block for block in blocks if block["type"] == "image"]
+    assert len(images) == 2
+    assert all(block["id"] == FEEDBACK_IMAGE_ID for block in images)
 
 
 @pytest.mark.parametrize("mode", ["path", "image"])
