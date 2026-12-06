@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from langchain_core.messages import AIMessage
 
 from tests.zeroshot.chat_models import ScriptedChatModel, tool_call
 from zeroshot.pipeline.sandbox import (
@@ -94,10 +95,15 @@ def test_protection_and_failure_metadata_follow_the_invocation_context(
         (("top.png",), "printf 'Read-only file system' >&2", True),
         (("top.png",), "printf 'unrelated failure' >&2\nexit 2", False),
     ]
+    # Each invocation runs the command, then answers on its answer-only last turn.
     model = ScriptedChatModel(
         responses=tuple(
-            tool_call("run_shell", {"command": command}, str(index))
+            message
             for index, (_, command, _) in enumerate(cases)
+            for message in (
+                tool_call("run_shell", {"command": command}, str(index)),
+                AIMessage(content="done"),
+            )
         )
     )
     shell = create_run_shell_tool(sandbox_runner, workdir)
@@ -106,7 +112,7 @@ def test_protection_and_failure_metadata_follow_the_invocation_context(
         "test",
         model,
         [shell],
-        max_turns=1,
+        max_turns=2,
         announce_turns=False,
         checkpointer=False,
     )

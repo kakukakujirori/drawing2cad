@@ -1457,9 +1457,9 @@ def test_a_graphs_own_settings_reach_it_through_the_factory(tmp_path: Path) -> N
 
     assert result is not None
     # The bound budget is what stopped this agent, whatever the rest of the
-    # run went on to spend.
-    assert len(coder.received_messages) == 2
-    assert result["coding_state"]["total_turns"] == 2
+    # run went on to spend. Its answer-only last turn is skipped: nothing is due.
+    assert len(coder.received_messages) == 1
+    assert result["coding_state"]["total_turns"] == 1
     assert result["coding_state"]["stop_reason"] is StopReason.BUDGET_EXHAUSTED
 
 
@@ -1562,9 +1562,10 @@ def test_what_the_agent_was_told_about_its_budget_reaches_the_event_log(
         ),
     ).run_sample(_manifest_without_renders(tmp_path, "announced"))
 
+    # The answer-only last turn is skipped while deliverables are missing.
     assert [
         messages[-1].text.split("]", 1)[0] for messages in model.received_messages
-    ] == ["[turn 1/2", "[turn 2/2"]
+    ] == ["[turn 1/2"]
     # Keyed by id: a notice is recorded where the agent produced it and again
     # in the workflow transcript that adopts the stage, and this is about what
     # was announced, not how many times the log mentions it.
@@ -1575,6 +1576,7 @@ def test_what_the_agent_was_told_about_its_budget_reaches_the_event_log(
         for message in event["data"]["messages"]
         if message["type"] == "human" and str(message["content"]).startswith("[turn ")
     }
+    # The skipped last turn's notice is still logged, though the model never saw it.
     assert [notice.split("]", 1)[0] for notice in notices.values()] == [
         "[turn 1/2",
         "[turn 2/2",

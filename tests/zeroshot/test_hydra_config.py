@@ -99,7 +99,7 @@ def test_codex_config_instantiates_oauth_model(
     assert model.store is False
     assert model.openai_api_base == "https://chatgpt.com/backend-api/codex"
     assert model.request_timeout == 600.0
-    assert model.max_tokens is None
+    assert model.max_tokens == 128000
     # Agent middleware is the sole retry owner; SDK-level retries stay off.
     assert model.max_retries == 0
 
@@ -430,7 +430,7 @@ def test_compaction_follows_the_run_model_under_its_own_cap(
     compaction_model = instantiate(config.workflow).keywords["compaction_model"]
 
     assert isinstance(compaction_model, ChatOpenRouter)
-    assert config.model.max_tokens == 60000
+    assert config.model.max_tokens == 128000
     assert compaction_model.max_tokens == config.workflow.compaction_model.max_tokens
     assert compaction_model.max_tokens == 32000
     assert compaction_model.temperature == 0.5

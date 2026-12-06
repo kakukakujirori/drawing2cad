@@ -574,8 +574,7 @@ def test_native2_prime_takes_its_model_frame_from_the_staged_pipeline():
     assert [sentence for sentence in prose if sentence not in frames] == []
 
 
-def test_native2_prime_describes_builds_as_the_staged_coder_round_does():
-    staged = (_ROOT / "zeroshot/pipeline/stages/coding/prompts/round.md").read_text()
+def test_native2_prime_describes_its_automatic_builds():
     native = (
         _ROOT / "zeroshot/pipeline_native2/prompts/automatic_build.md"
     ).read_text()
@@ -588,4 +587,4 @@ def test_native2_prime_describes_builds_as_the_staged_coder_round_does():
         "This feedback finds misreadings faster than further measuring by hand.",
         "Verification uses no additional model turn.",
     ):
-        assert shared in native and shared in staged
+        assert shared in native

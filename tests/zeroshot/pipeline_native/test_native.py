@@ -119,14 +119,13 @@ def test_native_states_view_roles_as_the_staged_pipeline_does(tmp_path, method):
     assert "$" not in system
 
 
-def test_native_builds_curves_as_the_staged_coder_is_told(tmp_path):
-    """Word for word, so a change to the staged wording fails here too."""
-    staged = (_ROOT / "zeroshot/pipeline/stages/coding/prompts/round.md").read_text()
+def test_native_is_told_to_build_curves_as_curves(tmp_path):
+    """The staged wording has moved on since; the baseline keeps its own."""
     system = _system_prompt(_config(tmp_path))
     (paragraph,) = [
         part for part in system.split("\n\n") if part.startswith("Build curves")
     ]
-    assert paragraph in staged
+    assert "An arc is one edge, not a chain of segments" in paragraph
 
 
 @pytest.mark.parametrize(
@@ -604,6 +603,8 @@ def test_native_hydra_multirun_skips_completed_samples(tmp_path, on_existing):
             f"artifact_root={artifact_root}",
             f"on_existing={on_existing}",
             "sample.sample_id=000364,000405",
+            # Skipping needs no reference; without one the test needs no data/.
+            "sample.target_step_path=null",
             "console=false",
         ],
         cwd=_ROOT,
