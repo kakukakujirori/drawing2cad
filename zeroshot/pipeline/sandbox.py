@@ -167,6 +167,8 @@ class SandboxRunner:
             "--setenv", "HOME", str(sandbox_workdir),
             "--setenv", "LANG", "C.UTF-8",
             "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+            # Without /sys, hwloc (under TBB) reports its failed CPU discovery on stderr.
+            "--setenv", "HWLOC_HIDE_ERRORS", "2",
             "--bind", str(host_workdir), str(sandbox_workdir),
             # After the bind, so the target it points at exists.
             "--symlink", str(sandbox_workdir / workdir.tmp_subdir), "/tmp",
