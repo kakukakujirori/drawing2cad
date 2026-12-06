@@ -2,6 +2,7 @@
 cairosvg
 ezdxf
 httpx
+huggingface_hub
 hydra-core
 langchain==1.4.6
 langchain-core==1.6.12

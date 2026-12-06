@@ -9,6 +9,7 @@ __pycache__/
 # generated experiment outputs (reproducible via scripts/)
 /data/*
 !/data/*_indices.txt
+!/data/prepare.py
 /outputs*
 
 # codebase
