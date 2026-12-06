@@ -14,8 +14,8 @@ from zeroshot.evaluation.run_scoring import (
     score_run,
 )
 
-# Supervision checks need no ECCV or Ortho2CAD columns.
-_FAST = {"include_eccv": False, "include_ortho2cad": False}
+# Supervision checks need no ECCV columns.
+_FAST = {"include_eccv": False}
 
 
 def test_scores_a_valid_pair(solids: dict[str, Path]) -> None:
@@ -39,13 +39,6 @@ def test_every_headline_is_a_column_the_scorer_returns(
     } <= set(metrics)
 
 
-def test_ortho2cad_iou_is_scored_but_not_a_headline(solids: dict[str, Path]) -> None:
-    metrics = StepScorer().score(solids["box"], solids["box"]).metrics
-
-    assert "ortho2cad_iou" in metrics
-    assert "ortho2cad_iou" not in StepScorer.headlines()
-
-
 def test_the_report_shows_hausdorff_to_six_places_and_the_f1_breakdown() -> None:
     document = {
         "status": "OK",
@@ -58,7 +51,6 @@ def test_the_report_shows_hausdorff_to_six_places_and_the_f1_breakdown() -> None
             "eccv_vertex_f1": 0.4,
             "eccv_topology_f1": 0.2,
             "eccv_surface_precision": 0.9,
-            "ortho2cad_iou": 0.7,
         },
         "errors": {},
     }
@@ -73,7 +65,7 @@ def test_the_report_shows_hausdorff_to_six_places_and_the_f1_breakdown() -> None
         "eccv_vertex_f1",
         "eccv_topology_f1",
     ]
-    assert not any("ortho2cad" in line or "precision" in line for line in lines)
+    assert not any("precision" in line for line in lines)
 
 
 def test_a_value_that_would_show_as_zero_keeps_three_figures() -> None:

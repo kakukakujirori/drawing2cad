@@ -22,8 +22,8 @@ from zeroshot.pipeline_native import runner
 from zeroshot.pipeline_native.event_logging import EventLog
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-# Supervision checks need no ECCV or Ortho2CAD columns.
-_FAST = {"include_eccv": False, "include_ortho2cad": False}
+# Supervision checks need no ECCV columns.
+_FAST = {"include_eccv": False}
 _BOX = 'import cadquery as cq\nresult = cq.Workplane("XY").box(30, 20, 10)\n'
 _TWO_BOXES = (
     "import cadquery as cq\n"
@@ -173,7 +173,6 @@ def test_the_cli_scores_a_native_run(native_run, solids, tmp_path) -> None:
             "--target-dir",
             str(targets),
             "--skip-eccv",
-            "--skip-ortho2cad",
         ],
         cwd=REPO_ROOT,
         capture_output=True,
@@ -313,7 +312,6 @@ def _entrypoint_config(tmp_path: Path, target: Path | None, *overrides: str):
                 f"sample.drawing.sheets.0.file={drawing}",
                 f"sample.target_step_path={'null' if target is None else target}",
                 "evaluation.scorer.include_eccv=false",
-                "evaluation.scorer.include_ortho2cad=false",
                 *overrides,
             ],
         )

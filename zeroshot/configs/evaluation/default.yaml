@@ -12,7 +12,6 @@ scorer:
   sample_points: 8192
   seed: 0
   include_eccv: true
-  include_ortho2cad: true
   auc_tr_min_cd: 1.0e-5
   auc_tr_max_cd: 1.0e-1
   auc_tr_num_points: 401

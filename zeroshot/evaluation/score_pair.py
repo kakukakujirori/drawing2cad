@@ -34,7 +34,6 @@ def score_pair(
     seed: int = 0,
     f1_threshold: float = 0.1,
     include_eccv: bool = True,
-    include_ortho2cad: bool = True,
 ) -> dict[str, Any]:
     """Return a JSON-ready report that blames each failure on the model or the evaluator."""
     from zeroshot.evaluation.metrics.surface_distance import score_surface_distance
@@ -94,23 +93,6 @@ def score_pair(
                     )
                 except Exception as error:  # noqa: BLE001
                     report["errors"][family] = _error(error)
-    # Ortho2CAD reads the original STEPs, so a shared-preprocessing error does not block it.
-    if include_ortho2cad:
-        from zeroshot.evaluation.metrics.ortho2cad import (
-            ORTHO2CAD_SOURCE_REVISION,
-            score_ortho2cad,
-        )
-
-        report["ortho2cad_protocol"] = {
-            "normalization": "official_independent_inertia",
-            "source_revision": ORTHO2CAD_SOURCE_REVISION,
-            "official_cadquery_version": "2.5.2",
-            "cadquery_version": version("cadquery"),
-        }
-        try:
-            report["metrics"].update(score_ortho2cad(pred_step, gt_step))
-        except Exception as error:  # noqa: BLE001
-            report["errors"]["ortho2cad"] = _error(error)
     report["status"] = (
         "OK" if not report["errors"] else "PARTIAL" if report["metrics"] else "FAILED"
     )
@@ -127,7 +109,6 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--f1-threshold", type=float, default=0.1)
     parser.add_argument("--skip-eccv", action="store_true")
-    parser.add_argument("--skip-ortho2cad", action="store_true")
     args = parser.parse_args()
     report = score_pair(
         args.pred,
@@ -137,7 +118,6 @@ def main() -> None:
         seed=args.seed,
         f1_threshold=args.f1_threshold,
         include_eccv=not args.skip_eccv,
-        include_ortho2cad=not args.skip_ortho2cad,
     )
     payload = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
     if args.output:

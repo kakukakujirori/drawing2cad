@@ -139,7 +139,6 @@ class StepScorer:
     seed: int = 0
     f1_threshold: float = 0.1
     include_eccv: bool = True
-    include_ortho2cad: bool = True
     auc_tr_min_cd: float = 1e-5
     auc_tr_max_cd: float = 1e-1
     auc_tr_num_points: int = 401
@@ -173,8 +172,7 @@ class StepScorer:
         """The metrics terminal reports show, in order; score.json keeps them all.
 
         ECCV's mean F1 is followed by the four F1s it averages, each with its
-        value after B-rep cleanup. Ortho2CAD IoU
-        is still scored, but proved too unreliable to show.
+        value after B-rep cleanup.
         """
         return {
             "mesh_iou": Headline("mesh_iou"),
@@ -205,7 +203,6 @@ class StepScorer:
             seed=self.seed,
             f1_threshold=self.f1_threshold,
             include_eccv=self.include_eccv,
-            include_ortho2cad=self.include_ortho2cad,
         )
         return ScoreReport(
             status=ScoreStatus(report["status"]),
@@ -591,7 +588,6 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=StepScorer.seed)
     parser.add_argument("--f1-threshold", type=float, default=StepScorer.f1_threshold)
     parser.add_argument("--skip-eccv", action="store_true")
-    parser.add_argument("--skip-ortho2cad", action="store_true")
     parser.add_argument("--auc-tr-min-cd", type=float, default=StepScorer.auc_tr_min_cd)
     parser.add_argument("--auc-tr-max-cd", type=float, default=StepScorer.auc_tr_max_cd)
     parser.add_argument(
@@ -608,7 +604,6 @@ def main() -> None:
         seed=args.seed,
         f1_threshold=args.f1_threshold,
         include_eccv=not args.skip_eccv,
-        include_ortho2cad=not args.skip_ortho2cad,
         auc_tr_min_cd=args.auc_tr_min_cd,
         auc_tr_max_cd=args.auc_tr_max_cd,
         auc_tr_num_points=args.auc_tr_num_points,

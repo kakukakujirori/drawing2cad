@@ -9,7 +9,6 @@ import pytest
 
 from zeroshot.evaluation.metrics.eccv import score_eccv
 from zeroshot.evaluation.metrics.itercad import aggregate_itercad
-from zeroshot.evaluation.metrics.ortho2cad import score_ortho2cad
 from zeroshot.evaluation.metrics.surface_distance import score_surface_distance
 from zeroshot.evaluation.preprocess import (
     ORIENTATIONS,
@@ -137,25 +136,6 @@ def test_eccv_does_not_erase_pred_size_error(tmp_path):
     pred = _step(tmp_path, "pred", cq.Workplane("XY").box(60, 40, 20).val())
     scores = score_eccv(prepare_pair(pred, gt))
     assert scores["eccv_mean_f1"] < 0.5
-    # The literature comparator deliberately independently normalizes both.
-    assert score_ortho2cad(pred, gt)["ortho2cad_iou"] == pytest.approx(1)
-
-
-def test_ortho2cad_official_inertia_alignment_and_self_iou(tmp_path):
-    shape = cq.Workplane("XY").box(30, 20, 10).val()
-    gt = _step(tmp_path, "gt", shape)
-    pred = _step(
-        tmp_path,
-        "pred",
-        shape.scale(3).rotate((0, 0, 0), (1, 2, 3), 37).translate((21, -5, 11)),
-    )
-    assert score_ortho2cad(gt, gt)["ortho2cad_iou"] == pytest.approx(1)
-    assert score_ortho2cad(pred, gt)["ortho2cad_iou"] == pytest.approx(1, abs=1e-6)
-    wrong = _step(tmp_path, "wrong", cq.Workplane("XY").box(30, 20, 15).val())
-    # Golden value from upstream cq_align_shapes in its pinned CadQuery 2.5.2.
-    assert score_ortho2cad(wrong, gt)["ortho2cad_iou"] == pytest.approx(
-        0.6550950128826313, abs=1e-8
-    )
 
 
 def test_missing_or_invalid_prediction_differs_from_invalid_gt(tmp_path):
@@ -187,9 +167,8 @@ def test_alignment_failure_never_scores_unaligned_distances(tmp_path, monkeypatc
         "zeroshot.evaluation.preprocess.orientation_ious", broken_alignment
     )
     report = score_pair(gt, gt)
-    assert report["status"] == "PARTIAL"
-    # Ortho2CAD does not depend on the shared alignment.
-    assert report["metrics"].keys() == {"ortho2cad_iou"}
+    assert report["status"] == "FAILED"
+    assert report["metrics"] == {}
     assert report["errors"]["alignment"]["kind"] == "evaluation_error"
     assert aggregate_itercad([report])["auc_tr"] is None
 
@@ -212,7 +191,7 @@ def test_metric_failure_keeps_valid_cd_and_its_error_kind(tmp_path, monkeypatch)
         raise RuntimeError("sampling failed")
 
     monkeypatch.setattr("zeroshot.evaluation.metrics.eccv.score_eccv", failed_eccv)
-    report = score_pair(gt, gt, include_ortho2cad=False)
+    report = score_pair(gt, gt)
     assert report["status"] == "PARTIAL"
     assert report["build_valid"] is True
     assert report["metrics"]["chamfer"] >= 0
@@ -222,7 +201,7 @@ def test_metric_failure_keeps_valid_cd_and_its_error_kind(tmp_path, monkeypatch)
 
 def test_standalone_report_is_deterministic_and_json_serializable(tmp_path):
     gt = _step(tmp_path, "gt", cq.Workplane("XY").box(30, 20, 10).val())
-    options = {"include_eccv": False, "include_ortho2cad": False, "sample_points": 2048}
+    options = {"include_eccv": False, "sample_points": 2048}
     report = score_pair(gt, gt, **options)
     assert report == score_pair(gt, gt, **options)
     assert report["status"] == "OK"
@@ -257,7 +236,7 @@ def test_cleaned_f1_ignores_how_a_face_is_split(tmp_path):
 
     pred = _step(tmp_path, "pred", split_box(10))
     gt = _step(tmp_path, "gt", split_box(5))
-    report = score_pair(pred, gt, include_ortho2cad=False)
+    report = score_pair(pred, gt)
     metrics = report["metrics"]
     assert report["status"] == "OK"
     assert metrics["eccv_num_gt_faces"] > 6
@@ -275,7 +254,7 @@ def test_a_cleanup_failure_keeps_the_raw_f1(solids, monkeypatch, failure):
         return cq.Compound.makeCompound([])
 
     monkeypatch.setattr(cq.Shape, "clean", failed)
-    report = score_pair(solids["box"], solids["box"], include_ortho2cad=False)
+    report = score_pair(solids["box"], solids["box"])
     assert report["status"] == "PARTIAL"
     assert "eccv_mean_f1" in report["metrics"]
     assert "eccv_clean_mean_f1" not in report["metrics"]

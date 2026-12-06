@@ -284,8 +284,7 @@ ground-truth-based normalization (`reference_extent=1.8`). The scorer aligns
 bounding-box centres and chooses the pose with greatest IoU among 24 cube
 rotations. It takes the best ECCV F1 among poses within 0.001 IoU of the best
 to account for symmetric parts. ECCV mean F1 averages surface, edge, vertex,
-and topology F1. Ortho2CAD IoU uses its own inertia-based alignment and is
-stored in `score.json`.
+and topology F1.
 
 `aggregate_run` writes `summary.json` with per-sample records and aggregate
 metrics. The `summary.itercad` fields report AUC-TR and the valid-only mean and

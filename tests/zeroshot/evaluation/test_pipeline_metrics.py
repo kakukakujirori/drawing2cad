@@ -59,9 +59,7 @@ def test_default_config_uses_corrected_target_and_new_scorer():
     directory = Path(__file__).resolve().parents[3] / "zeroshot" / "configs"
     with initialize_config_dir(config_dir=str(directory), version_base="1.3"):
         config = compose(config_name="default")
-    assert (
-        config.sample.target_step_path == "data/test_eccv/target_step/000364.step"
-    )
+    assert config.sample.target_step_path == "data/test_eccv/target_step/000364.step"
     scorer = instantiate(config.evaluation.scorer)
     assert isinstance(scorer, StepScorer)
     assert scorer.reference_extent == 1.8
@@ -85,9 +83,7 @@ def test_pipeline_score_and_aggregate_include_failed_builds(tmp_path):
     good = json.loads((tmp_path / "000364" / "score.json").read_text())
     assert good["build_valid"] is True
     assert good["metrics"]["mesh_iou"] == pytest.approx(1)
-    assert {"chamfer", "hausdorff", "eccv_mean_f1", "ortho2cad_iou"} <= good[
-        "metrics"
-    ].keys()
+    assert {"chamfer", "hausdorff", "eccv_mean_f1"} <= good["metrics"].keys()
     empty = _run(tmp_path, "empty")
     report = score_run(
         empty, gt, instantiate(config.evaluation.scorer), last_only=False
@@ -114,7 +110,7 @@ def test_scorer_distinguishes_model_and_evaluator_failures(tmp_path):
     gt = _box(tmp_path)
     junk = tmp_path / "junk.step"
     junk.write_text("not STEP")
-    scorer = StepScorer(include_eccv=False, include_ortho2cad=False)
+    scorer = StepScorer(include_eccv=False)
     invalid = scorer.score(junk, gt).as_dict()
     assert invalid["status"] == "GENERATION_FAILED"
     assert invalid["build_valid"] is False
@@ -127,9 +123,7 @@ def test_scorer_distinguishes_model_and_evaluator_failures(tmp_path):
     assert missing["status"] == "NO_PREDICTION" and missing["build_valid"] is False
 
 
-def test_alignment_failure_at_pipeline_scorer_keeps_only_ortho2cad(
-    tmp_path, monkeypatch
-):
+def test_alignment_failure_at_pipeline_scorer_keeps_no_metrics(tmp_path, monkeypatch):
     gt = _box(tmp_path)
 
     def failed(*args):
@@ -137,8 +131,8 @@ def test_alignment_failure_at_pipeline_scorer_keeps_only_ortho2cad(
 
     monkeypatch.setattr("zeroshot.evaluation.preprocess.orientation_ious", failed)
     report = StepScorer()._run_families(gt, gt).as_dict()
-    assert report["status"] == "PARTIAL"
-    assert report["metrics"].keys() == {"ortho2cad_iou"}
+    assert report["status"] == "FAILED"
+    assert report["metrics"] == {}
     assert report["errors"]["alignment"]["kind"] == "evaluation_error"
 
 
