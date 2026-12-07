@@ -62,9 +62,9 @@ It writes sample runs to `<out>/<dataset>/<sample_id>/` and console logs to
 
 Example:
 ```bash
-zeroshot/run_parallel.sh --pipeline default --model minimax3.1_flash_openrouter \
+zeroshot/run_parallel.sh --pipeline default --model deepseek4.1_flash_1017_openrouter \
     --datasets test_eccv,test_itercad,test_ortho2cad_f360_mdim \
-    --out outputs/staged_minimax --jobs 4
+    --out outputs/staged_deepseek --jobs 4
 ```
 
 Use `--pipeline native` or `--pipeline native2` for the baselines. For Native 2′,
@@ -78,12 +78,18 @@ For direct commands, `on_existing=fail` rejects an existing run.
 `on_existing=retry` skips completed runs and retries interrupted ones.
 Use a distinct `artifact_root` for each method and model.
 
+Under the hood, `run_parallel.sh` runs each sample in parallel via the corresponding Python entry point:
+
+| `--pipeline` | Command |
+| --- | --- |
+| `default` | `python -m zeroshot.run_pipeline` |
+| `native` | `python -m zeroshot.pipeline_native` |
+| `native2` | `python -m zeroshot.pipeline_native2` |
+
 ## pipeline
 
 The proposed method runs through `zeroshot.run_pipeline` with the
 [`coder_auditor` workflow](configs/workflow/coder_auditor.yaml).
-
-This is what `run_parallel.sh` calls under the hood when `--pipeline default` is selected.
 
 Example:
 ```bash

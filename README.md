@@ -2,6 +2,8 @@
 
 <!-- TODO(release): authors, paper link and BibTeX once the paper is public. -->
 
+## Abstract
+
 Reconstructing editable 3D CAD models from 2D engineering drawings is crucial for industrial design automation, yet challenging as it requires interpreting multi-view correspondences and dimension annotations.
 While frontier vision-language models (VLMs) excel at this task in zero-shot settings, their industrial adoption is hindered by proprietary data privacy concerns.
 Thus, we investigate transferring this capability to locally deployable models zero-shot.
@@ -62,6 +64,10 @@ Each dataset keeps its own license: the ECCV data carries per-model Thingiverse
 Creative Commons licenses, IterCAD is Apache-2.0, and Ortho2CAD derives from the
 [Fusion 360 Gallery](https://github.com/AutodeskAILab/Fusion360GalleryDataset),
 which is limited to non-commercial research.
+
+## Inference
+
+Once the data is organized, follow the [run guide](zeroshot/README.md) under `zeroshot/`.
 
 ## Trace analysis
 
