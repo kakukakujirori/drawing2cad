@@ -743,3 +743,71 @@ def test_native_turn_limit_exceeded_marks_completed_and_skips_retrospective(tmp_
 
     # Running again with on_existing=skip must return None (skipped as completed)
     assert runner.run(config, model=model) is None
+
+
+def _built_run(config):
+    """A run that writes model.py once, then answers, then gives the retrospective."""
+    model = ScriptedChatModel(
+        responses=(
+            tool_call("run_shell", {"command": "echo 'result = 1' > model.py"}, "w"),
+            AIMessage(content="Saved model.py."),
+            AIMessage(content="A report."),
+        )
+    )
+    runner.run(config, model=model)
+    return model, Path(config.artifact_root) / config.sample.sample_id
+
+
+def _prime_config(tmp_path):
+    drawing = tmp_path / "drawing.png"
+    Image.new("RGB", (16, 16), "white").save(drawing)
+    with initialize_config_dir(
+        config_dir=str(_ROOT / "zeroshot/configs"), version_base="1.3"
+    ):
+        return compose(
+            config_name="native_prime",
+            overrides=[
+                f"artifact_root={tmp_path / 'runs'}",
+                "console=false",
+                f"sample.drawing.sheets.0.file={drawing}",
+            ],
+        )
+
+
+def _texts(message):
+    return [block.get("text", "") for block in message.content_blocks]
+
+
+def test_native_neither_builds_nor_describes_builds(tmp_path):
+    model, run_dir = _built_run(_config(tmp_path))
+
+    assert "### Automatic verification" not in model.received_messages[0][0].text
+    assert not any(
+        "[Execution result]" in text
+        for messages in model.received_messages
+        for message in messages
+        for text in _texts(message)
+    )
+    assert not (run_dir / "workspace/attempts").exists()
+
+
+def test_native_prime_builds_each_written_program_with_native2_primes_prompts(
+    tmp_path,
+):
+    config = _prime_config(tmp_path)
+    model, run_dir = _built_run(config)
+
+    native2 = _ROOT / "zeroshot/pipeline_native2/prompts"
+    base = PromptTemplate(runner._PROMPT).render(
+        projection_placement=describe_placement(ProjectionMethod.THIRD_ANGLE)
+    )
+    assert model.received_messages[0][0].text == (
+        f"{base}\n\n{PromptTemplate(native2 / 'automatic_build.md').render()}"
+        f"\n\n{PromptTemplate(native2 / 'model_frame.md').render()}"
+    )
+    # The build follows the write, before the model's next turn.
+    assert _texts(model.received_messages[1][-1])[0] == "[Execution result]"
+    attempts = run_dir / "workspace/attempts/round_000/coding"
+    assert [path.name for path in attempts.iterdir()] == ["000"]
+    assert is_native_run(run_dir)
+    assert json.loads((run_dir / "run.json").read_text())["config"]["auto_build"]

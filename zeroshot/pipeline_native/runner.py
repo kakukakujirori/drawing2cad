@@ -23,13 +23,21 @@ from langchain_core.messages.content import create_image_block
 from omegaconf import DictConfig, OmegaConf
 from PIL import Image
 
+from zeroshot.pipeline.messages.artifact import ArtifactPresenter
 from zeroshot.pipeline.models.image_history import INPUT_IMAGE_ID
 from zeroshot.pipeline.sandbox import SandboxRunner, SandboxWorkdir
 from zeroshot.pipeline.stages._base.prompt import PromptTemplate, describe_placement
+from zeroshot.pipeline.stages.coding.verify import OutputVerifier
 from zeroshot.pipeline.stages.interpretation.contracts import ProjectionMethod
 from zeroshot.pipeline.tools.errors import ToolFeedbackError
 from zeroshot.pipeline.tools.load_image import create_load_image_tool
 from zeroshot.pipeline.tools.run_shell import create_run_shell_tool
+from zeroshot.pipeline.verification import (
+    AttemptStore,
+    CadQueryExecutor,
+    StepRenderer,
+)
+from zeroshot.pipeline.workflow.middleware import VerifyOnWriteMiddleware
 from zeroshot.pipeline.workflow.middleware.stateless_reasoning import (
     StatelessReasoningMiddleware,
 )
@@ -48,6 +56,8 @@ from zeroshot.pipeline_native.turn_limit import (
 
 _PROMPT = Path(__file__).parent / "prompts" / "generator.md"
 _RETROSPECTIVE_PROMPT = _PROMPT.with_name("retrospective.md")
+# Native 2''s automatic build instructions, which Native' shares.
+_NATIVE2_PROMPTS = Path(__file__).parents[1] / "pipeline_native2" / "prompts"
 _ON_EXISTING = ("fail", "skip", "retry")
 _LENGTH_RETRY_PROMPT = (
     "Your response reached the output limit; save your best current CadQuery "
@@ -241,6 +251,37 @@ def run(
                 prompt = PromptTemplate(_PROMPT).render(
                     projection_placement=describe_placement(projection_method)
                 )
+                # Native': build and render the program after each turn that
+                # changes it, as Native 2' does for its coder (one round here).
+                builds = (
+                    OutputVerifier(
+                        executor=CadQueryExecutor(sandbox_runner=sandbox),
+                        workdir=workdir,
+                        renderer=StepRenderer(
+                            ignore_hidden_lines=bool(
+                                OmegaConf.select(
+                                    config,
+                                    "sample.drawing.hidden_lines_omitted",
+                                    default=False,
+                                )
+                            )
+                        ),
+                        diff_drawer=None,
+                        artifact_presenter=ArtifactPresenter(
+                            input="path", output_renders="path"
+                        ),
+                        attempt_store=AttemptStore(workdir, lambda: 0),
+                        projection_view_mode="standard",
+                    )
+                    if config.get("auto_build", False)
+                    else None
+                )
+                if builds is not None:
+                    automatic = PromptTemplate(
+                        _NATIVE2_PROMPTS / "automatic_build.md"
+                    ).render()
+                    frame = PromptTemplate(_NATIVE2_PROMPTS / "model_frame.md").render()
+                    prompt = f"{prompt}\n\n{automatic}\n\n{frame}"
                 messages = [HumanMessage(content=blocks)]
                 write_json(run_dir / "run.json", metadata)
                 log.write("prompt", {"system": prompt, "messages": messages})
@@ -268,6 +309,12 @@ def run(
                         ),
                         StatelessReasoningMiddleware(),
                         turn_limit,
+                        # After the turn limit, as Native 2' puts it after its budget.
+                        *(
+                            [VerifyOnWriteMiddleware(builds)]
+                            if builds is not None
+                            else []
+                        ),
                     ],
                     name="generator",
                     checkpointer=False,

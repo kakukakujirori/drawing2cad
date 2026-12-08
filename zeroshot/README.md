@@ -10,6 +10,7 @@ baselines, and their shared inputs and evaluation.
 | --- | --- | --- | --- | --- | --- |
 | [Staged (ours)](#pipeline) | `python -m zeroshot.run_pipeline` | Yes | Yes | Yes | Structured report |
 | [Native](#pipeline_native) | `python -m zeroshot.pipeline_native` | — | — | — | — |
+| [Native′](#native) | `python -m zeroshot.pipeline_native --config-name native_prime` | — | Yes | — | — |
 | [Native 2](#pipeline_native2) | `python -m zeroshot.pipeline_native2` | — | — | — | Free-text report and verdict |
 | [Native 2′](#native-2) | `python -m zeroshot.pipeline_native2 --config-name native2_prime` | — | Yes | — | Free-text report and verdict |
 
@@ -67,8 +68,9 @@ zeroshot/run_parallel.sh --pipeline default --model deepseek4.1_flash_1017_openr
     --out outputs/staged_deepseek --jobs 4
 ```
 
-Use `--pipeline native` or `--pipeline native2` for the baselines. For Native 2′,
-use `--pipeline native2` and append `-- --config-name native2_prime`. Add
+Use `--pipeline native` or `--pipeline native2` for the baselines. For Native′
+and Native 2′, use `--pipeline native` or `--pipeline native2` and append
+`-- --config-name native_prime` or `-- --config-name native2_prime`. Add
 `--dry-run` before any trailing overrides to list the generated commands, or
 `--samples` with comma-separated IDs to run a subset. The launcher uses
 `on_existing=retry`, which skips completed samples and retries interrupted runs.
@@ -179,6 +181,23 @@ The runner records `run_completed` when it saves generation. The retrospective
 runs afterward and has its own success or failure status. If it fails, the
 saved generation remains available for scoring. Use `console=false` for a
 quiet run with logs still recorded.
+
+### Native′
+
+[Native′](configs/native_prime.yaml) is Native with
+[Native 2′](#native-2)'s `auto_build` and no auditor. After each tool turn that
+changes `model.py`, the same verifier builds the program and renders the six
+standard orthographic views and perspective views under
+`workspace/attempts/round_000/coding/*/`, and the report goes to the
+generator before its next turn. Its system prompt adds Native 2′'s
+`automatic_build.md` and `model_frame.md`.
+
+Example:
+```bash
+python -m zeroshot.pipeline_native --config-name native_prime \
+    model=gpt6_luna_codex input=test_eccv sample.sample_id=000364 \
+    artifact_root=outputs/native_prime_luna_eccv
+```
 
 ## pipeline_native2
 

@@ -1,0 +1,11 @@
+# @package _global_
+
+# Native': native with Native 2''s automatic build and render of /work/model.py
+# (its verifier and prompts), without the auditor. `zeroshot.pipeline_native`
+# loads it with `--config-name native_prime`.
+defaults:
+  - native
+  - _self_
+
+artifact_root: outputs/zeroshot_native_prime
+auto_build: true

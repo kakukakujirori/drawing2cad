@@ -17,6 +17,10 @@ max_turns: 150
 # withholds its earlier thinking and restarts the prompt cache. Claude allows
 # images over 2000 px only up to 20 per request, and the drawings are 2337 px.
 image_history_limit: 20
+# Build and render /work/model.py after each turn that changes it, as Native 2'
+# does for its coder, in the six standard views and without drawing comparison.
+# `native_prime.yaml` sets it.
+auto_build: false
 
 # fail: refuse existing runs; skip: skip completed generations, refuse incomplete
 # ones; retry: skip completed generations and restart failed/interrupted ones.
