@@ -193,7 +193,7 @@ def test_transport_retries_preserve_every_request_and_config(
     model.invoke.side_effect = [error, error, AIMessage(content=_NOTES)]
     transcript = _worked_transcript()
     before = [message.model_dump() for message in transcript]
-    config = {"tags": ["compaction-test"]}
+    config = {"tags": ["compaction-test"], "metadata": {"lc_agent_name": "coder", "round": 2}}
 
     result = compact_transcript(
         transcript, model=model, config=config, keep_head=1, keep_tail=1, max_retries=2
@@ -203,7 +203,10 @@ def test_transport_retries_preserve_every_request_and_config(
     assert len(calls) == 3
     assert calls[0] == calls[1] == calls[2]
     assert calls[0].args[0][:-1] == transcript[:-1]
-    assert calls[0].kwargs["config"] is config
+    sent = calls[0].kwargs["config"]
+    assert sent["tags"] == config["tags"]
+    assert sent["metadata"] == {"lc_agent_name": "compaction", "round": 2}
+    assert config["metadata"]["lc_agent_name"] == "coder"
     assert retry_sleeps == [2.0, 4.0]
     assert result[0] is transcript[0] and result[-1] is transcript[-1]
     assert result[1].text == SUMMARY_PREAMBLE.format(notes=_NOTES)

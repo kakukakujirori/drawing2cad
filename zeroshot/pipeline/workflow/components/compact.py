@@ -10,6 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.content import create_text_block
 from langchain_core.runnables import RunnableConfig
+from langchain_core.runnables.config import ensure_config
 from openai import LengthFinishReasonError
 
 from zeroshot.pipeline.workflow.middleware.connection_retry import (
@@ -175,6 +176,9 @@ def compact_transcript(
     if tail_start <= head_end:
         return list(transcript)
 
+    # This direct call bypasses create_agent, which tags the other calls.
+    config = ensure_config(config)
+    config["metadata"]["lc_agent_name"] = "compaction"
     instruction = COMPACTION_INSTRUCTION
     writer = stream_writer or runtime_stream_writer()
     transport = ModelConnectionRetry(
